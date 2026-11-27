@@ -1,0 +1,36 @@
+import type { Metadata, Viewport } from 'next'
+import { Fraunces, IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
+import { Footer } from '@/components/layout/Footer'
+import { TopBar } from '@/components/layout/TopBar'
+import { getData } from '@/lib/data'
+import './globals.css'
+
+const display = Fraunces({ subsets: ['latin'], weight: ['500', '600'], variable: '--font-display', display: 'swap' })
+const sans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], style: ['normal', 'italic'], variable: '--font-sans', display: 'swap' })
+const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' })
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://allostat.vercel.app'
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  title: { default: 'Allostat', template: '%s · Allostat' },
+  description: 'How much strain each health system carried through the pandemic, why most never recovered, and how to win back capacity from people instead of procurement.',
+  openGraph: { title: 'Allostat', description: 'Retain before you buy. A health system command centre built on the 10Alytics synthetic dataset.', images: ['/og.png'], type: 'website' },
+  twitter: { card: 'summary_large_image', images: ['/og.png'] },
+  icons: { icon: '/icon.svg' },
+}
+
+export const viewport: Viewport = { themeColor: '#F6F4EF', width: 'device-width', initialScale: 1 }
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const countries = getData('summary').countries.map(({ iso3, name }) => ({ iso3, name }))
+  return (
+    <html lang="en-GB" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+      <body className="min-h-screen">
+        <TopBar countries={countries} />
+        <main id="main" className="mx-auto max-w-page px-4 sm:px-6">{children}</main>
+        <Footer />
+      </body>
+    </html>
+  )
+}

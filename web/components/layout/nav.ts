@@ -1,0 +1,14 @@
+import { FlaskIcon, FrontierIcon, LedgerIcon, LoadIcon, LoopIcon, BedIcon, SlidersIcon } from '@/components/icons'
+
+export const NAV = [
+  { href: '/ledger/', label: 'Ledger', long: 'Shock Ledger', Icon: LedgerIcon },
+  { href: '/loop/', label: 'Loop', long: 'The Loop', Icon: LoopIcon },
+  { href: '/simulate/', label: 'Retain vs Buy', long: 'Retain vs Buy', Icon: SlidersIcon },
+  { href: '/load/', label: 'Load', long: 'Load Index and Early Warning', Icon: LoadIcon },
+  { href: '/frontier/', label: 'Frontier', long: 'Efficiency Frontier', Icon: FrontierIcon },
+  { href: '/waste/', label: 'Waste', long: 'Hidden Waste', Icon: BedIcon },
+  { href: '/method/', label: 'Method', long: 'Method and Data', Icon: FlaskIcon },
+] as const
+
+export const REPO_URL = 'https://github.com/Michvista/Team351'
+export const NOTEBOOK_URL = `${REPO_URL}/blob/main/notebooks/allostat_analysis.ipynb`

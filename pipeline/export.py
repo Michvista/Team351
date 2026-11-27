@@ -15,7 +15,7 @@ import warnings
 import numpy as np
 
 from . import archetypes, brief, early_warning, frontier, ledger, load_index, loop, simulator, validation, waste
-from .config import SEED, WEB_DATA
+from .config import ROOT, SEED, WEB_DATA
 from .load import load, write_processed
 
 BUDGET_BYTES = 1_500_000
@@ -87,6 +87,8 @@ def main() -> int:
         total += len(text.encode())
         print(f"  {path.name:<22} {len(text.encode()) / 1024:7.1f} KB")
     print(f"  {'total':<22} {total / 1024:7.1f} KB")
+    # The app's method page renders this copy, so the web build never reads outside web/.
+    (WEB_DATA / "validation_log.md").write_text((ROOT / "validation_log.md").read_text(encoding="utf-8"), encoding="utf-8")
     if total > BUDGET_BYTES:
         failures.append(f"JSON budget exceeded: {total} bytes")
     if failures:
