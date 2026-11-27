@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { background: #F6F4EF; color: #0E3B43; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-paper font-sans text-body text-ink-500 antialiased; }
+  /* One visible focus treatment everywhere: Teal 300, 3px. */
+  :focus-visible { outline: 3px solid #8BB4B9; outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: #B7D1D4; }
+  .tnum { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  .eyebrow { @apply text-eyebrow uppercase text-slate-500; }
+  .finding { @apply font-display text-h1 text-ink-500 md:text-display; text-wrap: balance; }
+  .link { @apply text-teal-500 underline decoration-teal-200 underline-offset-4 hover:decoration-teal-500; }
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 14mm; }
+  html, body { background: #FFFFFF !important; }
+  .no-print { display: none !important; }
+}
+
+/* Range slider: teal fill up to the thumb, line colour after it. */
+.allo-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: linear-gradient(to right, #1F6F78 var(--pct), #D9D4CA var(--pct)); }
+.allo-range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 999px; background: #FFFFFF; border: 2px solid #1F6F78; cursor: pointer; }
+.allo-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 999px; background: #FFFFFF; border: 2px solid #1F6F78; cursor: pointer; }
