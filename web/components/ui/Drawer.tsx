@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { CloseIcon } from '@/components/icons'
 
 /** Slides in from the right. 480px on desktop, full screen on phone. Escape and backdrop close it; focus moves in and returns. */
@@ -19,9 +20,9 @@ export function Drawer({ open, onClose, title, children }: { open: boolean; onCl
       ;(opener.current as HTMLElement | null)?.focus?.()
     }
   }, [open, onClose])
-  if (!open) return null
-  return (
-    <div className="fixed inset-0 z-50">
+  if (!open || typeof document === 'undefined') return null
+  return createPortal(
+    <div className="fixed inset-0 z-[60]">
       <div className="absolute inset-0 bg-ink-900/30" onClick={onClose} aria-hidden />
       <div
         ref={panel}
@@ -39,6 +40,7 @@ export function Drawer({ open, onClose, title, children }: { open: boolean; onCl
         </div>
         <div className="flex-1 overflow-y-auto p-6">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

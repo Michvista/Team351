@@ -11,7 +11,7 @@ export function ChartFrame({
   title, subtitle, children, note, actions, className,
 }: { title: string; subtitle: string; children: React.ReactNode; note?: React.ReactNode; actions?: React.ReactNode; className?: string }) {
   return (
-    <figure className={cn('rounded-card border border-line bg-surface p-6 shadow-card', className)}>
+    <figure className={cn('min-w-0 rounded-card border border-line bg-surface p-4 shadow-card sm:p-6', className)}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <figcaption className="max-w-2xl">
           <span className="mb-3 block h-1 w-8 bg-ink-500" aria-hidden />
