@@ -7,7 +7,7 @@ export const NAV = [
   { href: '/load/', label: 'Load', long: 'Load Index and Early Warning', Icon: LoadIcon },
   { href: '/frontier/', label: 'Frontier', long: 'Efficiency Frontier', Icon: FrontierIcon },
   { href: '/waste/', label: 'Waste', long: 'Hidden Waste', Icon: BedIcon },
-  { href: '/method/', label: 'Method', long: 'Method and Data', Icon: FlaskIcon },
+  { href: '/how/', label: 'How it works', long: 'How it works: the ten modules', Icon: FlaskIcon },
 ] as const
 
 export const REPO_URL = 'https://github.com/Michvista/Team351'

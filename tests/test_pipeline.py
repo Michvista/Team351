@@ -1,0 +1,139 @@
+"""Tests for the Allostat pipeline. Run from the repository root: python -m pytest -q"""
+import warnings
+
+import numpy as np
+import pandas as pd
+import pytest
+
+warnings.filterwarnings("ignore")
+
+from pipeline import early_warning, frontier, ledger, load_index, loop, simulator, waste  # noqa: E402
+from pipeline.load import load  # noqa: E402
+
+
+@pytest.fixture(scope="session")
+def d():
+    return load()
+
+
+@pytest.fixture(scope="session")
+def ew(d):
+    return early_warning.build(d)
+
+
+# Data layer
+def test_row_counts_after_joins(d):
+    assert len(d.quarter) == 5936 and len(d.year) == 1484
+    assert len(d.country_year) == 32 * 7 and len(d.baselines) == 212
+
+
+def test_workforce_never_joined_to_quarters(d):
+    assert not d.year.duplicated(["system_id", "year"]).any()
+
+
+# M1 resilience triangle on a hand made series
+def test_triangle_hand_example():
+    v = np.array([10.0] * 8 + [10, 14, 18, 16, 14] + [12] * 15)  # waits; baseline 10, peak 18
+    t = ledger.triangle(v, sign=1)
+    assert t["baseline"] == 10 and t["depth"] == 8
+    assert t["area"] == pytest.approx(4 + 8 + 6 + 4 + 2 * 15)
+    assert t["unrecovered"] == pytest.approx(2 / 8) and t["status"] == "recovering"
+
+
+def test_status_bands():
+    assert [ledger.status_for(x) for x in (0.05, 0.3, 0.8, 1.2)] == ["recovered", "recovering", "stalled", "worse"]
+
+
+def test_ledger_reference_countries(d):
+    c = {x["iso3"]: x for x in ledger.build(d)["countries"]}
+    assert c["DEU"]["wait"]["status"] == "recovered"
+    assert c["GBR"]["wait"]["unrecovered"] > 0.9
+
+
+# M2
+def test_loop_headline_numbers(d):
+    out = loop.build(d)
+    ll = {x["key"]: x["r"] for x in out["lead_lag"]}
+    assert out["within_region"]["burnout_wait"] == pytest.approx(0.68, abs=0.01)
+    assert ll["queue_to_burnout"] == pytest.approx(0.46, abs=0.01) and ll["burnout_to_queue"] < ll["queue_to_burnout"]
+
+
+# M3
+def test_load_index_is_linear_in_weights(d):
+    s = load_index.strains(d)
+    w1 = {k: 0.2 for k in load_index.COMPONENTS}
+    w2 = {k: 0.4 for k in load_index.COMPONENTS}
+    assert np.allclose(load_index.score(s, w2), 2 * load_index.score(s, w1))
+
+
+# M4 DEA on a toy case: B uses twice A's input for the same output, so B scores 0.5
+def test_dea_toy():
+    X = np.array([[1.0], [2.0], [1.5]])
+    Y = np.array([[1.0], [1.0], [1.2]])
+    theta, _, slack = frontier.dea(X, Y)
+    assert theta[0] == pytest.approx(1) and theta[1] == pytest.approx(0.5) and theta[2] == pytest.approx(1)
+    assert slack[1][0] == pytest.approx(1.0)
+
+
+def test_dea_scores_bounded(d):
+    f = frontier.build(d)
+    assert all(0 <= c["score"] <= 1 and 0 <= c["score_within"] <= 1 for c in f["countries"])
+    assert f["efficient_global"] >= 1
+
+
+# M5 recomputed by hand for one region
+def test_waste_hand_calculation(d):
+    y = waste.regions_2024(d)
+    r = y[y.system_code == "GBR-R01"].iloc[0]
+    beds = r.beds_per_1000 * r.population_thousands
+    adm = beds * 365 * 0.85 / r.avg_length_of_stay_days
+    readm = adm * max(0, r.readmission_30d_pct - r.readmission_30d_pct_p25) / 100 * r.avg_length_of_stay_days
+    stay = adm * max(0, r.avg_length_of_stay_days - r.avg_length_of_stay_days_p25)
+    assert r.avoidable_bed_days == pytest.approx(readm + stay)
+
+
+# M6 early warning
+def test_m6_no_leakage(ew):
+    for k in ("wait", "ed"):
+        c = ew["checks"][k]
+        assert max(c["train_target_years"]) < min(c["test_target_years"]) and c["no_overlap"]
+
+
+def test_m6_shap_adds_up_to_forecast(ew):
+    for k in ("wait", "ed"):
+        assert ew["checks"][k]["shap_additivity_max_error"] < 1e-6
+
+
+def test_m6_deterministic_and_finite(ew):
+    assert all(ew["checks"][k]["deterministic"] and ew["checks"][k]["forecasts_finite"] for k in ("wait", "ed"))
+
+
+def test_m6_persistence_baseline_is_honest(d, ew):
+    """The persistence error the app reports must equal a hand computed 'next year equals this year' error."""
+    df = early_warning.frame(d)
+    data = df.dropna(subset=["target_wait"])
+    test = data[data.year + 1 >= 2023]
+    manual = float(np.mean(np.abs(test.target_wait - test.elective_wait_weeks)))
+    assert ew["model_card"]["wait"]["mae"]["persistence"] == pytest.approx(manual, abs=1e-3)
+    h = pd.DataFrame(ew["model_card"]["wait"]["holdout_2024"])
+    assert len(h) == 212 and float(np.mean(np.abs(h.actual - h.persistence))) > 0
+
+
+def test_m6_reports_whether_it_beats_baseline(ew):
+    for k in ("wait", "ed"):
+        m = ew["model_card"][k]
+        assert m["beats_persistence"] == (m["mae"]["boosted"] < m["mae"]["persistence"])
+
+
+def test_m6_forecasts_cover_every_region(ew):
+    ranks = sorted(r["rank"] for r in ew["regions"])
+    assert ranks == list(range(1, 213))
+
+
+# M8
+def test_simulator_uses_m2_coefficients(d):
+    lp = loop.build(d)
+    sim = simulator.build(d, lp)
+    w = {c["term"]: c["coef"] for c in lp["models"]["wait"]["coefficients"]}
+    assert sim["coefficients"]["wait"]["vacancy_rate_pct"]["coef"] == w["vacancy_rate_pct"]
+    assert sim["beds_gate"]["wait_benefit"] is False

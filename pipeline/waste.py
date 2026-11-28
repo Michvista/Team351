@@ -62,8 +62,9 @@ def factor_value(f: dict, income_group: str) -> float:
 
 def regions_2024(d: Data, occupancy: float = OCCUPANCY) -> pd.DataFrame:
     y = d.year[d.year.year == 2024].copy()
-    p25 = y.groupby("income_group")[["readmission_30d_pct", "avg_length_of_stay_days"]].quantile(0.25)
-    y = y.join(p25, on="income_group", rsuffix="_p25")
+    p25 = (y.groupby("income_group")[["readmission_30d_pct", "avg_length_of_stay_days"]].quantile(0.25)
+             .add_suffix("_p25").reset_index())
+    y = y.merge(p25, on="income_group", how="left")
     y["beds"] = y.beds_per_1000 * y.population_thousands
     y["admissions"] = y.beds * 365 * occupancy / y.avg_length_of_stay_days
     y["avoidable_readmissions"] = y.admissions * (y.readmission_30d_pct - y.readmission_30d_pct_p25).clip(lower=0) / 100

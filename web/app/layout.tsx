@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Martian_Mono, Schibsted_Grotesk } from 'next/font/google'
 import localFont from 'next/font/local'
 import { MotionProvider } from '@/components/motion/MotionProvider'
+import { Guide } from '@/components/guide/Guide'
 import { Footer } from '@/components/layout/Footer'
 import { TopBar } from '@/components/layout/TopBar'
 import { getData } from '@/lib/data'
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <TopBar countries={countries} />
           <main id="main" className="mx-auto max-w-page px-4 sm:px-6">{children}</main>
           <Footer />
+          <Guide />
         </MotionProvider>
       </body>
     </html>

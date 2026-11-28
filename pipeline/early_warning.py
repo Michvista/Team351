@@ -17,7 +17,7 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import RidgeCV
 from sklearn.metrics import mean_absolute_error
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import StandardScaler
 from sklearn.compose import make_column_transformer
 
 from .config import SEED
@@ -26,7 +26,9 @@ from .load import Data
 LEVELS = ["elective_wait_weeks", "ed_4hr_pct", "icu_occupancy_pct", "burnout_index", "vacancy_rate_pct"]
 STATIC = ["nurses_per_1000", "doctors_per_1000", "beds_per_1000", "log_spend"]
 CATS = ["income_group", "healthcare_model"]
-FEATURES = LEVELS + [f"d_{c}" for c in LEVELS] + STATIC + CATS
+NUMERIC = LEVELS + [f"d_{c}" for c in LEVELS] + STATIC
+FEATURES: list[str] = []  # numeric features plus one hot columns, filled in by frame()
+GROUP: dict[str, str] = {}  # model column -> the feature it explains (one hot columns fold back to their category)
 TARGETS = {"wait": "elective_wait_weeks", "ed": "ed_4hr_pct"}
 NAMES = {
     "elective_wait_weeks": "Elective wait now", "ed_4hr_pct": "ED 4 hour % now", "icu_occupancy_pct": "ICU occupancy now",
@@ -46,19 +48,23 @@ def frame(d: Data) -> pd.DataFrame:
         y[f"d_{c}"] = y.groupby("system_id")[c].diff()
     for k, c in TARGETS.items():
         y[f"target_{k}"] = y.groupby("system_id")[c].shift(-1)
-    for c in CATS:  # integer codes: the tree explainer needs a plain numeric matrix
-        y[c] = y[c].astype("category").cat.codes
+    # One hot categories. Native categorical splits are not read correctly by the SHAP tree explainer,
+    # so explanations would not add up to the forecast; plain 0/1 columns keep SHAP exact.
+    dummies = pd.get_dummies(y[CATS], prefix=CATS, dtype=float)
+    y = pd.concat([y, dummies], axis=1)
+    FEATURES[:] = NUMERIC + list(dummies.columns)
+    GROUP.clear()
+    GROUP.update({f: f for f in NUMERIC} | {c: next(k for k in CATS if c.startswith(k + "_")) for c in dummies.columns})
     return y[y.year >= 2019]
 
 
 def boosted() -> HistGradientBoostingRegressor:
     return HistGradientBoostingRegressor(max_iter=300, learning_rate=0.05, max_depth=4, min_samples_leaf=20,
-                                         l2_regularization=1.0, categorical_features=[FEATURES.index(c) for c in CATS], random_state=SEED)
+                                         l2_regularization=1.0, random_state=SEED)
 
 
 def linear():
-    num = [f for f in FEATURES if f not in CATS]
-    pre = make_column_transformer((StandardScaler(), num), (OneHotEncoder(handle_unknown="ignore"), CATS))
+    pre = make_column_transformer((StandardScaler(), NUMERIC), remainder="passthrough")
     return make_pipeline(pre, RidgeCV(alphas=np.logspace(-2, 3, 20)))
 
 
@@ -73,7 +79,11 @@ def evaluate(df: pd.DataFrame, key: str) -> dict:
            "linear": mean_absolute_error(test[target], lin.predict(test[FEATURES])),
            "boosted": mean_absolute_error(test[target], gb.predict(test[FEATURES]))}
     best = min(mae, key=mae.get)
-    return {"mae": {k: round(float(v), 3) for k, v in mae.items()}, "best": best,
+    # Held out predictions for the latest target year, so the app can plot predicted against actual.
+    last = test[test.year + 1 == 2024]
+    holdout = [{"id": r.system_code, "actual": round(float(a), 2), "persistence": round(float(p_), 2), "model": round(float(m), 2)}
+               for r, a, p_, m in zip(last.itertuples(), last[target], last[TARGETS[key]], gb.predict(last[FEATURES]))]
+    return {"mae": {k: round(float(v), 3) for k, v in mae.items()}, "best": best, "holdout_2024": holdout,
             "beats_persistence": bool(mae["boosted"] < mae["persistence"]),
             "train_rows": int(len(train)), "test_rows": int(len(test)),
             "train_targets": "2020 to 2022", "test_targets": "2023 and 2024"}
@@ -82,7 +92,7 @@ def evaluate(df: pd.DataFrame, key: str) -> dict:
 def build(d: Data) -> dict:
     df = frame(d)
     now = df[df.year == 2024].copy()
-    cards, forecasts, importance = {}, {}, {}
+    cards, forecasts, importance, checks = {}, {}, {}, {}
     for key in TARGETS:
         cards[key] = evaluate(df, key)
         train = df.dropna(subset=[f"target_{key}"])
@@ -90,12 +100,34 @@ def build(d: Data) -> dict:
         pred = model.predict(now[FEATURES])
         explainer = shap.TreeExplainer(model)
         sv = explainer.shap_values(now[FEATURES])
+        # Checks the app shows: SHAP values add up to each forecast, training never sees a test year,
+        # and refitting with the same seed gives the same forecasts.
+        base = float(np.ravel(explainer.expected_value)[0])
+        additivity = float(np.max(np.abs(base + sv.sum(axis=1) - pred)))
+        data = df.dropna(subset=[f"target_{key}"])
+        refit = boosted().fit(train[FEATURES], train[f"target_{key}"]).predict(now[FEATURES])
+        checks[key] = {
+            "shap_additivity_max_error": round(additivity, 6),
+            "train_target_years": sorted({int(y) + 1 for y in data[data.year + 1 <= 2022].year}),
+            "test_target_years": sorted({int(y) + 1 for y in data[data.year + 1 >= 2023].year}),
+            "no_overlap": bool(max(data[data.year + 1 <= 2022].year) + 1 < min(data[data.year + 1 >= 2023].year) + 1),
+            "deterministic": bool(np.allclose(refit, pred)),
+            "forecasts_finite": bool(np.isfinite(pred).all()),
+            "expected_value": round(base, 3),
+        }
+        # Fold one hot columns back into their category: a feature's SHAP value is the sum over its columns.
+        feats = list(dict.fromkeys(GROUP[f] for f in FEATURES))
+        fold = np.zeros((len(FEATURES), len(feats)))
+        for i, f in enumerate(FEATURES):
+            fold[i, feats.index(GROUP[f])] = 1
+        sv = sv @ fold
         importance[key] = sorted(({"feature": NAMES[f], "value": round(float(v), 3)}
-                                  for f, v in zip(FEATURES, np.abs(sv).mean(axis=0))), key=lambda x: -x["value"])
+                                  for f, v in zip(feats, np.abs(sv).mean(axis=0))), key=lambda x: -x["value"])
         # A driver pushes towards trouble: up for waits, down for ED.
         risk_sign = 1 if key == "wait" else -1
         forecasts[key] = (pred, sv * risk_sign)
 
+    FEATS = list(dict.fromkeys(GROUP[f] for f in FEATURES))
     wait_pred, wait_sv = forecasts["wait"]
     ed_pred, ed_sv = forecasts["ed"]
     now["wait_2025"], now["ed_2025"] = wait_pred, ed_pred
@@ -109,7 +141,7 @@ def build(d: Data) -> dict:
     def drivers(i: int) -> list[dict]:
         combined = wait_sv[i] / max(now.elective_wait_weeks.std(), 1e-9) + ed_sv[i] / max(now.ed_4hr_pct.std(), 1e-9)
         top = np.argsort(-combined)[:3]
-        return [{"feature": NAMES[FEATURES[j]], "push": round(float(combined[j]), 3)} for j in top if combined[j] > 0]
+        return [{"feature": NAMES[FEATS[j]], "push": round(float(combined[j]), 3)} for j in top if combined[j] > 0]
 
     regions = [{
         "id": r.system_code, "name": r.system_name, "iso3": r.iso3, "rank": int(r.risk_rank),
@@ -122,12 +154,13 @@ def build(d: Data) -> dict:
         "model_card": {
             "model": "HistGradientBoostingRegressor (scikit learn), one per target",
             "rows": "Region by year; features in year t, target in year t + 1",
-            "features": [NAMES[f] for f in FEATURES],
+            "features": [NAMES[f] for f in dict.fromkeys(GROUP[f] for f in FEATURES)],
             "validation": "Time split. Train on targets 2020 to 2022, test on targets 2023 and 2024.",
             "wait": cards["wait"], "ed": cards["ed"],
             "explain": "SHAP values from the tree explainer. A positive push moves a region towards trouble.",
             "seed": SEED,
         },
         "importance": importance,
+        "checks": checks,
         "regions": sorted(regions, key=lambda r: r["rank"]),
     }

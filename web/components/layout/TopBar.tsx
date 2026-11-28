@@ -6,6 +6,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CloseIcon, MenuIcon, PulseIcon, SearchIcon } from '@/components/icons'
 import { cn } from '@/lib/cn'
 import { NAV } from './nav'
+import { GuideButton } from '@/components/guide/Guide'
 
 type Country = { iso3: string; name: string }
 
@@ -95,7 +96,7 @@ export function TopBar({ countries }: { countries: Country[] }) {
           <PulseIcon size={22} className="text-coral-500" />
           <span className="font-display text-[20px] font-semibold tracking-tight">Allostat</span>
         </Link>
-        <nav aria-label="Pages" className="hidden flex-1 items-center justify-center lg:flex">
+        <nav aria-label="Pages" className="hidden flex-1 items-center justify-center xl:flex">
           <ul className="flex items-center gap-1">
             {NAV.map(({ href, label, Icon }) => {
               const on = path?.startsWith(href.replace(/\/$/, ''))
@@ -116,10 +117,14 @@ export function TopBar({ countries }: { countries: Country[] }) {
             })}
           </ul>
         </nav>
-        <div className="ml-auto hidden w-56 lg:block"><CountrySearch countries={countries} /></div>
+        <div className="ml-auto hidden items-center gap-3 xl:flex">
+          <GuideButton className="flex h-10 items-center gap-1.5 rounded-control px-2 text-small text-slate-700 hover:bg-sunken hover:text-ink-500" />
+          <div className="w-48"><CountrySearch countries={countries} /></div>
+        </div>
+        <GuideButton className="ml-auto flex h-10 items-center gap-1.5 px-1 text-small text-slate-700 xl:hidden" />
         <button
           type="button"
-          className="ml-auto flex h-10 items-center gap-2 px-1 text-small font-medium text-ink-500 lg:hidden"
+          className="flex h-10 items-center gap-2 px-1 text-small font-medium text-ink-500 xl:hidden"
           aria-expanded={menu}
           aria-controls="mobile-menu"
           onClick={() => setMenu((m) => !m)}
@@ -129,7 +134,7 @@ export function TopBar({ countries }: { countries: Country[] }) {
         </button>
       </div>
       {menu ? (
-        <div id="mobile-menu" ref={sheet} className="border-t border-line bg-paper px-4 pb-6 pt-4 lg:hidden">
+        <div id="mobile-menu" ref={sheet} className="border-t border-line bg-paper px-4 pb-6 pt-4 xl:hidden">
           <CountrySearch countries={countries} onGo={() => setMenu(false)} />
           <ul className="mt-4 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
             {NAV.map(({ href, long, Icon }) => (

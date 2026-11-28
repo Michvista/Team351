@@ -76,6 +76,8 @@ data/raw/*.csv  ->  pipeline (pandas, statsmodels, scipy, scikit-learn, shap)  -
 ## Interface
 
 - **Everything moves with the data, and only with the data.** The front page replays the pandemic quarter by quarter across three linked charts; the Shock Ledger map replays the shock spreading and receding; 212 regions travel year by year on the vacancy and burnout chart; the Load Index races through 2018 to 2024 with rows swapping places; the frontier draws each system's benchmark links; the simulator and waste ledger tween as you drag. Drag any chart or track to scrub time. Built with Framer Motion, with every animation off when the reader asks for reduced motion.
+- **How it works page:** every module from M0 to M9 explained with the idea, the real code, a live worked example you can change, and a short answer for judges. M7 Archetypes and the M6 model tests are shown here.
+- **Guide:** a ten step tour opens on the first visit and from the Guide button in the top bar, starting at the step for the page you are on.
 - **Type:** Zodiak (Indian Type Foundry, via Fontshare, free for commercial use) for headlines, Schibsted Grotesk for text, Martian Mono for figures.
 - **Icons:** custom glyphs for everything specific to Allostat (pulse, ledger, loop, load, frontier, bed, footprint, the four recovery statuses), with Iconoir for generic interface icons, both at a 1.6px stroke.
 - **Colour:** the Ward Paper palette. The income group and Load Index colours were re-stepped within the same hue families until they passed a colour vision deficiency check (adjacent and all pairs, light surface).
@@ -94,6 +96,14 @@ jupyter notebook notebooks/allostat_analysis.ipynb
 ```
 
 `pipeline.export` exits with an error if any validation check fails or the JSON passes 1.5 MB. Random seeds are fixed, so a rerun gives the same numbers.
+
+Run the automated tests (17, about 20 seconds):
+
+```bash
+python -m pytest -q tests
+```
+
+They check the joins, the resilience triangle on a hand made series, DEA on a toy case, the waste arithmetic by hand, and the early warning model: no leakage between training and test years, SHAP values that add up exactly to each forecast, repeatable results, and an honest comparison with "next year equals this year".
 
 ## Run the app locally
 
