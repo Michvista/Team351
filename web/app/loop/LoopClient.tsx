@@ -28,7 +28,7 @@ function evidence(loop: LoopData, k: LoopEdge) {
         method: 'Within region correlation, and the vacancy coefficient from the fixed effects model of elective waits.' }
     case 'capacity_queue':
       return { title: 'Less capacity, a longer queue', big: num(w.nurses_per_1000.coef, 2), unit: 'weeks per nurse per 1,000',
-        body: `Regions that gained nurses saw shorter waits: one more nurse per 1,000 people was associated with ${num(Math.abs(w.nurses_per_1000.coef), 2)} fewer weeks (p = ${num(w.nurses_per_1000.p, 3)}) and ${num(e.nurses_per_1000.coef, 2)} more ED points. Spend showed no clear link (p = ${num(w.log_spend.p, 2)}).`,
+        body: `Regions that gained nurses saw shorter waits: one more nurse per 1,000 people was associated with ${num(Math.abs(w.nurses_per_1000.coef), 2)} fewer weeks (p = ${num(w.nurses_per_1000.p, 3)}); its link with ED times is weaker and uncertain (p = ${num(e.nurses_per_1000.p, 3)}). Spend showed no clear link (p = ${num(w.log_spend.p, 2)}).`,
         method: 'Nurse and spend coefficients from the fixed effects models, region and year effects removed, errors clustered by country.' }
   }
 }

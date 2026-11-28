@@ -12,7 +12,7 @@ export default function SimulatePage() {
       <PageHeader
         eyebrow="Retain vs Buy"
         finding="Compare refilling staff posts with adding beds, for any of the 32 systems."
-        lede="Between 2018 and 2024, regions that cut vacancies or added nurses saw shorter elective waits. Regions that added beds saw no measurable change in waits, though their ED times improved. The tool applies those estimates to the system you choose."
+        lede="Between 2018 and 2024, regions that cut vacancies or added nurses saw shorter elective waits. Regions that added beds saw no measurable change in waits, and only a weak, uncertain link with ED times. The tool applies those estimates to the system you choose."
       />
       <Simulator sim={sim} />
       <NextStep href="/load/" label="Load Index and Early Warning" text="Which systems carry the most strain now, and which to watch in 2025." />

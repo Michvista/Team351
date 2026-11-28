@@ -83,7 +83,7 @@ export function Simulator({ sim }: { sim: SimulatorData }) {
             ? <Outcome label="Elective wait" now={c.wait} r={buyWait} unit="weeks" betterDown scale={[0, Math.max(20, c.wait * 1.4)]} />
             : <NoBenefit label="Elective wait" />}
           <Outcome label="ED within 4 hours" now={c.ed} r={buyEd} unit="points" scale={[40, 100]} />
-          <p className="mt-2 text-foot text-slate-500">In this data, extra beds are associated with better ED times but not with shorter waits.</p>
+          <p className="mt-2 text-foot text-slate-500">In this data, extra beds show no link with shorter waits, and only a weak, uncertain link with ED times (p = {num(k.ed.beds_per_1000.p, 2)}). Treat this projection as uncertain.</p>
           <Fact label="Patient weeks of waiting given back a year" value={gate.wait_benefit ? big(patientWeeks(c, buyWait.mid)) : 'None measurable'} />
           <div className="mt-5 border-t border-line pt-5">
             <p className="text-small font-medium text-ink-500">New footprint a year at {num(sim.occupancy * 100)}% occupancy</p>

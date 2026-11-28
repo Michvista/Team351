@@ -26,7 +26,7 @@ def build(d: Data, loop: dict) -> dict:
     beds_ed = coefs["ed"]["beds_per_1000"]
     beds_gate = {
         "wait_benefit": bool(beds_wait["hi"] < 0),   # more beds would need a negative coefficient to cut waits
-        "ed_benefit": bool(beds_ed["lo"] > 0),
+        "ed_benefit": bool(beds_ed["lo"] > 0 and beds_ed["p"] < 0.05),  # usual bar: p < 0.05
         "note": "In this data, regions that added beds did not see shorter waits: the beds coefficient for waits is positive, "
                 "which reflects beds and waits both falling over the same years. The simulator therefore shows no measurable "
                 "wait benefit from beds.",

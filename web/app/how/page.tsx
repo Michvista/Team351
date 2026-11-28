@@ -200,7 +200,7 @@ for k in range(3, 7):
           how="The simulator plugs slider values into the M2 coefficients in the browser. The likely ranges come from the 90% intervals of the same coefficients. Beds get no wait benefit because their coefficient for waits is positive; new beds bring a footprint of extra bed days times the sourced factors."
           code={`change_in_wait = b_vacancy * d_vacancy + b_nurses * d_nurses   # Retain
 footprint_beds = d_beds * population * 365 * occupancy * factor   # Buy`}
-          example={<>For the United Kingdom, refilling 3 points of vacancy and adding 1 nurse per 1,000: {num(k.vacancy_rate_pct.coef, 3)} &times; (&minus;3) + ({num(k.nurses_per_1000.coef, 3)}) &times; 1 = {num(eg3, 2)} weeks, from {num(gbr.wait, 1)} weeks, with no new material footprint. Adding beds shows no measurable change in waits, a possible ED gain, and a carbon and waste footprint.</>}
+          example={<>For the United Kingdom, refilling 3 points of vacancy and adding 1 nurse per 1,000: {num(k.vacancy_rate_pct.coef, 3)} &times; (&minus;3) + ({num(k.nurses_per_1000.coef, 3)}) &times; 1 = {num(eg3, 2)} weeks, from {num(gbr.wait, 1)} weeks, with no new material footprint. Adding beds shows no measurable change in waits, only a weak, uncertain link with ED times, and a carbon and waste footprint.</>}
           judge="It is a what if built on associations, with honest ranges that widen as the change grows. Its job is to frame the choice, not to promise an outcome.">
           <div className="rounded-card border border-line bg-surface p-5 text-small">
             <table className="w-full">
