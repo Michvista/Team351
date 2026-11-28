@@ -9,7 +9,9 @@ const display = Fraunces({ subsets: ['latin'], weight: ['500', '600'], variable:
 const sans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], style: ['normal', 'italic'], variable: '--font-sans', display: 'swap' })
 const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' })
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://team351-allostat.vercel.app'
+// Accept the address with or without a scheme (Vercel settings often hold just the host).
+const RAW_SITE = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://team351-allostat.vercel.app'
+const SITE = /^https?:\/\//.test(RAW_SITE) ? RAW_SITE : `https://${RAW_SITE}`
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
