@@ -178,10 +178,11 @@ export function M6Widget({ ew }: { ew: EarlyWarningData }) {
   const checks: ModelChecks = ew.checks[target]
   const items = [
     [checks.no_overlap, `Trained on target years ${checks.train_target_years.join(', ')}; tested on ${checks.test_target_years.join(' and ')}, which it never saw`],
-    [checks.shap_additivity_max_error < 1e-6, `SHAP values add up to each forecast (largest error ${num(checks.shap_additivity_max_error, 6)})`],
+    [card.beats_persistence, card.beats_persistence ? `Beats "next year equals this year" by ${num(card.improvement_vs_persistence * 100, 0)}% on 2024` : 'Does not beat "next year equals this year", and the app says so'],
+    [checks.shap_additivity_max_error < 1e-6, `SHAP values add up to each predicted change (largest error ${num(checks.shap_additivity_max_error, 6)})`],
     [checks.deterministic, 'Refitting with the same seed gives the same forecasts'],
     [checks.forecasts_finite, 'All 212 forecasts are finite numbers'],
-    [card.beats_persistence, card.beats_persistence ? 'Beats "next year equals this year"' : 'Does not beat "next year equals this year", and the app says so'],
+    [card.designs[1].beats_persistence, card.designs[1].beats_persistence ? 'Also beats it on the fixed 2023 and 2024 split' : 'Loses on the fixed split trained only on shock years, which we report too'],
   ] as const
   return (
     <Panel>

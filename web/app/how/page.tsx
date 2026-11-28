@@ -171,13 +171,15 @@ beds_freed = bed_days / (365 * occupancy)`}
 
         <Module id="M6" title="Early Warning, the machine learning model" page={{ href: '/load/', label: 'the watch list' }}
           idea="Try to predict which regions get worse next year, before it happens."
-          how={<>Gradient boosting builds one small decision tree, looks at what it got wrong, builds a second tree to fix those errors, and repeats a few hundred times. The honest test: train on target years 2020 to 2022, test on 2023 and 2024, which the model never saw, and compare with a plain baseline, &ldquo;next year equals this year&rdquo;. SHAP then shows which inputs pushed each forecast up or down; we checked that they add up exactly to every forecast.</>}
-          code={`model = HistGradientBoostingRegressor(max_iter=300, max_depth=4, random_state=42)
-model.fit(train[FEATURES], train.target_wait)     # targets 2020 to 2022
-mae_model = mean_absolute_error(test.target_wait, model.predict(test[FEATURES]))
-mae_persistence = mean_absolute_error(test.target_wait, test.wait_now)`}
-          example={<>On the held out years the model missed waits by {num(ew.model_card.wait.mae.boosted, 2)} weeks on average; &ldquo;next year equals this year&rdquo; missed by {num(ew.model_card.wait.mae.persistence, 2)}. It does not beat the baseline. Every training year was a shock year, so it learned how systems behave while getting worse, then met two years of recovery. We show it as a watch list, not a forecast. Testing also caught a bug we fixed: with native categorical splits, the SHAP explanations did not add up to the forecasts, so the categories are now plain columns.</>}
-          judge="It does not beat the simple baseline and we say so on the page. With one recovery cycle in the data, persistence is hard to beat. The value is the tested pipeline and the explanations, ready for more years of real data.">
+          how={<>Gradient boosting builds one small decision tree, looks at what it got wrong, builds a second tree to fix those errors, and repeats a few hundred times. It predicts next year&apos;s change, not the level, and it sees how far each region sits from its own pre pandemic baseline, because regions far from normal tend to drift back. The honest test compares it with &ldquo;next year equals this year&rdquo; on years it never saw, under two designs: an expanding window (train on targets up to 2023, test on 2024) and a fixed split (train 2020 to 2022, test 2023 and 2024). SHAP then shows which inputs pushed each forecast; they add up exactly to every predicted change.</>}
+          code={`delta = next_wait - wait_now                      # predict the change
+gap_wait = wait_now - wait_baseline                 # distance from its own normal
+model.fit(train[FEATURES], train.delta)             # targets up to 2023
+forecast = test.wait_now + model.predict(test[FEATURES])
+mae_model = mean_absolute_error(test.next_wait, forecast)`}
+          example={<>Expanding window: the model missed 2024 waits by {num(ew.model_card.wait.mae.boosted, 2)} weeks on average against {num(ew.model_card.wait.mae.persistence, 2)} for &ldquo;next year equals this year&rdquo;, {num(ew.model_card.wait.improvement_vs_persistence * 100, 0)}% better, and ED by {num(ew.model_card.ed.mae.boosted, 2)} points against {num(ew.model_card.ed.mae.persistence, 2)}. Fixed split: it loses ({num(ew.model_card.wait.designs[1].mae.boosted, 2)} against {num(ew.model_card.wait.designs[1].mae.persistence, 2)} weeks), because every training year was a shock year. Two fixes made the difference: predicting change and adding the gap from baseline. Testing also caught a bug we fixed: with native categorical splits, SHAP did not add up to the forecasts.</>}
+          judge="We report both designs. Trained only on pandemic years it loses to the simple rule; once it has seen one calm year it beats it by about a third. With one recovery cycle in the data that is promising, not proven, so we show a watch list, not a promise."
+          >
           <M6Widget ew={ew} />
         </Module>
 

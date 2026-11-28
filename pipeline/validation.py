@@ -95,8 +95,9 @@ def write(d: Data, out: dict) -> list[str]:
               f"- Load Index: moving any weight by 0.1 moves the top five countries by at most {s['max_rank_shift']} places ({'pass' if s['passes'] else 'explain'}).",
               f"- Efficiency scores all between 0 and 1: {'yes' if all(0 <= c['score'] <= 1 for c in fr['countries']) else 'NO'}.",
               f"- Efficiency scores when one input is dropped correlate with the full scores at r = " + ", ".join(f"{x['r']:.2f} ({x['dropped']})" for x in fr["robustness"]) + ".",
-              f"- Early warning, waits: mean absolute error {mc['wait']['mae']['boosted']} weeks against {mc['wait']['mae']['persistence']} for 'next year equals this year'. Beats the baseline: {'yes' if mc['wait']['beats_persistence'] else 'no'}.",
-              f"- Early warning, ED: mean absolute error {mc['ed']['mae']['boosted']} points against {mc['ed']['mae']['persistence']}. Beats the baseline: {'yes' if mc['ed']['beats_persistence'] else 'no'}.",
+              *[f"- Early warning, {lab}, {d['label'].lower()} (train {d['train_targets']}, test {d['test_targets']}): mean absolute error {d['mae']['boosted']} {u} against {d['mae']['persistence']} for 'next year equals this year'. Beats the baseline: {'yes' if d['beats_persistence'] else 'no'}."
+                for key, lab, u in (("wait", "waits", "weeks"), ("ed", "ED", "points")) for d in mc[key]["designs"]],
+              f"- Early warning: SHAP values add up to every predicted change (largest error {out['early_warning']['checks']['wait']['shap_additivity_max_error']} for waits, {out['early_warning']['checks']['ed']['shap_additivity_max_error']} for ED).",
               f"- Archetypes: k = {out['archetypes']['k']}, silhouette scores " + ", ".join(f"k {k}: {v}" for k, v in out["archetypes"]["silhouette"].items()) + ".",
               "- Every chart in the app and the report carries the synthetic data footer.",
               "- Cause words: findings say 'associated with' or 'travels with'; nothing claims cause.",

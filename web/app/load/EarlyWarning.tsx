@@ -7,19 +7,16 @@ import type { EarlyWarningData } from '@/lib/types'
 
 export function EarlyWarning({ ew }: { ew: EarlyWarningData }) {
   const mc = ew.model_card
-  const beats = mc.wait.beats_persistence || mc.ed.beats_persistence
+  const fixed = (k: 'wait' | 'ed') => mc[k].designs.find((d) => d.label === 'Fixed split')!
   const top = ew.regions.slice(0, 12)
   return (
     <div className="space-y-6">
-      {!beats ? (
-        <Callout tone="coral" title="The model did not beat the simple baseline">
-          On the 2023 and 2024 test years, &ldquo;next year equals this year&rdquo; missed waits by {num(mc.wait.mae.persistence, 2)} weeks on average; the early warning model missed by {num(mc.wait.mae.boosted, 2)}.
-          Every training year was a shock year, so the model learned how systems behave when they are getting worse, then met two years of recovery.
-          Read the list below as a watch list of where the strain signals point, not as a forecast.
-        </Callout>
-      ) : null}
+      <Callout tone={mc.wait.beats_persistence ? 'teal' : 'coral'} title={mc.wait.beats_persistence ? 'The model beats the simple baseline when it has seen a calm year' : 'The model did not beat the simple baseline'}>
+        Tested on 2024 after training on every earlier year, the model missed waits by {num(mc.wait.mae.boosted, 2)} weeks on average against {num(mc.wait.mae.persistence, 2)} for &ldquo;next year equals this year&rdquo; ({num(mc.wait.improvement_vs_persistence * 100, 0)}% better), and ED by {num(mc.ed.mae.boosted, 2)} points against {num(mc.ed.mae.persistence, 2)}.
+        Trained only on the shock years 2020 to 2022 and tested on 2023 and 2024, it loses ({num(fixed('wait').mae.boosted, 2)} against {num(fixed('wait').mae.persistence, 2)} weeks): it never saw a calm year. Both results are in the model card. It is still a watch list, not a promise.
+      </Callout>
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <ChartFrame title="Which regions do the strain signals point to for 2025?" subtitle="Top 12 of 212 regions, ranked by projected rise in wait and fall in ED together.">
+        <ChartFrame title="Which regions do the strain signals point to for 2025?" subtitle="Top 12 of 212 regions, ranked by projected change in wait and ED relative to every other region.">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-small">
               <thead className="border-b-2 border-ink-500 bg-paper text-left text-ink-500">
@@ -49,25 +46,28 @@ export function EarlyWarning({ ew }: { ew: EarlyWarningData }) {
           <h3 className="text-h3">Model card: average error on held out years</h3>
           <p className="mt-1 text-small text-slate-500">{mc.validation}</p>
           <table className="mt-4 w-full text-small">
-            <thead><tr className="border-b border-line text-left text-slate-500"><th className="py-2 font-medium">Model</th><th className="py-2 text-right font-medium">Wait, weeks</th><th className="py-2 text-right font-medium">ED, points</th></tr></thead>
+            <thead><tr className="border-b border-line text-left text-slate-500"><th className="py-2 font-medium">Design and model</th><th className="py-2 text-right font-medium">Wait, wk</th><th className="py-2 text-right font-medium">ED, pts</th></tr></thead>
             <tbody className="font-mono tnum">
-              {([['Next year equals this year', 'persistence'], ['Linear model', 'linear'], [<Term key="g" tech="Gradient boosting" explain="Many small decision trees, each correcting the last.">Early warning model</Term>, 'boosted']] as const).map(([label, k]) => (
-                <tr key={k} className="border-b border-line last:border-0">
-                  <td className="py-2 font-sans">{label}</td>
-                  <td className={`py-2 text-right ${mc.wait.best === k ? 'font-semibold text-sage-700' : ''}`}>{num(mc.wait.mae[k as 'persistence'], 2)}</td>
-                  <td className={`py-2 text-right ${mc.ed.best === k ? 'font-semibold text-sage-700' : ''}`}>{num(mc.ed.mae[k as 'persistence'], 2)}</td>
-                </tr>
-              ))}
+              {mc.wait.designs.map((dw, di) => {
+                const de = mc.ed.designs[di]
+                return ([['Next year equals this year', 'persistence'], ['Linear model', 'linear'], ['Early warning model', 'boosted']] as const).map(([label, k], ri) => (
+                  <tr key={`${dw.label}-${k}`} className={ri === 2 ? 'border-b-2 border-line' : 'border-b border-line'}>
+                    <td className="py-1.5 font-sans">{ri === 0 ? <span className="block text-foot font-semibold text-ink-500">{dw.label}: train {dw.train_targets}, test {dw.test_targets}</span> : null}{label}</td>
+                    <td className={`py-1.5 text-right ${dw.best === k ? 'font-semibold text-sage-700' : ''}`}>{num(dw.mae[k], 2)}</td>
+                    <td className={`py-1.5 text-right ${de.best === k ? 'font-semibold text-sage-700' : ''}`}>{num(de.mae[k], 2)}</td>
+                  </tr>
+                ))
+              })}
             </tbody>
           </table>
-          <p className="mt-2 text-foot text-slate-500">Lowest error in each column in green. Train rows {mc.wait.train_rows}, test rows {mc.wait.test_rows}. Seed {mc.seed}.</p>
+          <p className="mt-2 text-foot text-slate-500">Average absolute error on held out years. Lowest in each design in green. The model predicts next year&apos;s change and adds it to this year&apos;s value. Seed {mc.seed}.</p>
           <h3 className="mt-6 text-h3">What drives the forecasts</h3>
           <ul className="mt-3 space-y-2">
             {ew.importance.wait.slice(0, 5).map((f) => {
               const max = ew.importance.wait[0].value
               return (
                 <li key={f.feature} className="text-small">
-                  <div className="flex justify-between"><span>{f.feature}</span><span className="font-mono tnum text-slate-500">{signed(f.value, 2)} wk</span></div>
+                  <div className="flex justify-between"><span>{f.feature}</span><span className="font-mono tnum text-slate-500">{num(f.value, 2)} wk</span></div>
                   <span className="mt-1 block h-1.5 rounded-full bg-teal-500" style={{ width: `${(f.value / max) * 100}%` }} />
                 </li>
               )

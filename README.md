@@ -152,7 +152,7 @@ The raw tables and their dictionary are in `data/`. Processed tables are in `dat
 - Readmissions stand in for failed or unsafe stays; there is no infection or hygiene data.
 - There are no supply or waste columns; Hidden Waste uses stated formulas and published footprint factors.
 - Japan and South Korea report long stays that include long term care.
-- The early warning model did not beat "next year equals this year" on the held out years. We show it with that model card.
+- The early warning model beats "next year equals this year" by about 40% on waits and 31% on ED when tested on 2024 after training on every earlier year, but loses when trained only on the shock years 2020 to 2022. With one recovery cycle in the data this is promising, not proven; we report both designs and present a watch list, not a promise.
 - By its own formula the UK's elective waits read as Stalled (95% of the shock still present), not Worse than peak: its 2024 average is just under its worst quarter.
 
 ## Team and roles

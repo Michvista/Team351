@@ -183,7 +183,7 @@ export default function MethodPage() {
             <li>There are no supply, equipment or waste columns. Hidden Waste uses stated formulas and published footprint factors.</li>
             <li>Japan and South Korea report long stays that include long term care, so their excess stay is overstated.</li>
             <li>Excess mortality for 2024 is an estimate in the source.</li>
-            <li>The early warning model did not beat &ldquo;next year equals this year&rdquo; on held out years; its list is a watch list. {ledger.countries.length} countries, one recovery cycle: too few for a reliable forecast.</li>
+            <li>The early warning model beats &ldquo;next year equals this year&rdquo; when tested on 2024 after training on every earlier year, but loses when trained only on the 2020 to 2022 shock years. One recovery cycle is too little to call it proven, so its list is a watch list.</li>
           </ul>
         </Card>
       </Section>

@@ -32,6 +32,7 @@ export interface LoopData {
   models: { wait: LoopModel; ed: LoopModel }
   recovery: { correlations: { key: string; label: string; r: number }[]; points: ({ iso3: Iso3; share: number } & Record<string, number | string>)[] }
   scatter: { v: number; b: number; y: number; c: Iso3; r: string }[]
+  recruitment: { year: number; by_income_group: { group: string; weighted: number; mean: number }[]; countries: { iso3: Iso3; name: string; income_group: string; share: number }[]; mean_abs_change_2019_2024: number }
 }
 
 export type ComponentKey = 'wait' | 'ed' | 'icu' | 'burnout' | 'vacancy'
@@ -46,7 +47,8 @@ export interface LoadData {
   sensitivity: { top5: Iso3[]; max_rank_shift: number; passes: boolean }
 }
 
-export interface ModelScore { mae: { persistence: number; linear: number; boosted: number }; best: string; beats_persistence: boolean; train_rows: number; test_rows: number; train_targets: string; test_targets: string; holdout_2024: { id: string; actual: number; persistence: number; model: number }[] }
+export interface ModelDesign { label: string; mae: { persistence: number; linear: number; boosted: number }; best: string; beats_persistence: boolean; improvement_vs_persistence: number; train_rows: number; test_rows: number; train_targets: string; test_targets: string }
+export interface ModelScore extends Omit<ModelDesign, 'label'> { holdout_2024: { id: string; actual: number; persistence: number; model: number }[]; designs: ModelDesign[] }
 export interface ModelChecks { shap_additivity_max_error: number; train_target_years: number[]; test_target_years: number[]; no_overlap: boolean; deterministic: boolean; forecasts_finite: boolean; expected_value: number }
 export interface EarlyWarningData {
   model_card: { model: string; rows: string; features: string[]; validation: string; wait: ModelScore; ed: ModelScore; explain: string; seed: number }

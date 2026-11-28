@@ -7,7 +7,8 @@ import { Callout } from '@/components/ui/Callout'
 import { Formula } from '@/components/ui/Formula'
 import { Term } from '@/components/ui/Term'
 import { getData } from '@/lib/data'
-import { corr } from '@/lib/format'
+import { corr, num } from '@/lib/format'
+import { INCOME_COLOR } from '@/components/charts/theme'
 import { loopLabels } from '@/lib/loopLabels'
 import { LoopExplorer } from './LoopClient'
 import { RegionScatter } from '@/components/charts/RegionScatter'
@@ -19,6 +20,7 @@ export default function LoopPage() {
   const ll = Object.fromEntries(loop.lead_lag.map((x) => [x.key, x]))
   const rc = loop.recovery.correlations
   const sample = loop.scatter
+  const rec = loop.recruitment
   const income = Object.fromEntries(getData('summary').countries.map((c) => [c.iso3, c.income_group]))
 
   return (
@@ -44,6 +46,37 @@ export default function LoopPage() {
       <Section kicker="Workforce" title="Regions with more empty posts reported more burnout">
         <RegionScatter points={sample} income={income} />
         <p className="mt-3 text-small text-slate-700">Across all 1,484 region years r = {corr(loop.within_region.vacancy_burnout_overall)}. Inside each region, removing its own average, r = {corr(loop.within_region.vacancy_burnout)}.</p>
+      </Section>
+
+      <Section kicker="Recruitment" title="Some of the best staffed systems lean on doctors trained elsewhere">
+        <ChartFrame
+          title="What share of each system's doctors trained abroad?"
+          subtitle={`Practising doctors trained abroad, ${rec.year}, population weighted across regions. Levels only: the share moved ${num(rec.mean_abs_change_2019_2024, 2)} points on average between 2019 and 2024.`}
+          note={<Callout tone="amber" title="Recruit ethically, train locally">Refilling posts by importing staff moves the shortage to countries that can least afford it. Because the share barely changes over time, these figures describe each system; they do not show that recruitment drove any recovery.</Callout>}
+        >
+          <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+            <ul className="space-y-2">
+              {[...rec.countries.slice(0, 8), ...rec.countries.filter((c) => ['NGA', 'EGY', 'IND'].includes(c.iso3))].map((c) => (
+                <li key={c.iso3} className="grid grid-cols-[140px_1fr_52px] items-center gap-3 text-small">
+                  <span className="truncate text-ink-500">{c.name}</span>
+                  <span className="block h-3 rounded-r-full" style={{ width: `${(c.share / rec.countries[0].share) * 100}%`, background: INCOME_COLOR[c.income_group] }} />
+                  <span className="text-right font-mono tnum">{num(c.share, 1)}%</span>
+                </li>
+              ))}
+            </ul>
+            <div>
+              <p className="text-small text-slate-500">Average share by income group, mean of countries</p>
+              <ul className="mt-3 space-y-3">
+                {[...rec.by_income_group].sort((a, b) => b.mean - a.mean).map((g) => (
+                  <li key={g.group} className="flex items-baseline justify-between gap-4 border-b border-line pb-2 text-small">
+                    <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: INCOME_COLOR[g.group] }} />{g.group}</span>
+                    <span className="font-mono tnum">{num(g.mean, 1)}%</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </ChartFrame>
       </Section>
 
       <Section kicker="Order" title="The waiting list tended to move before burnout">

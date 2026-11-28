@@ -86,6 +86,24 @@ def recovery_drivers(d: Data) -> dict:
     return {"correlations": corr, "points": points}
 
 
+def recruitment(d: Data) -> dict:
+    """Share of practising doctors trained abroad, 2024, as levels only. The share barely moves over time
+    within a country, so it is reported as context for ethical recruitment, never as a cause of recovery."""
+    cy = d.country_year
+    now = cy[cy.year == 2024]
+    by_group = (now.assign(w=now.population_thousands).groupby("income_group")
+                   .apply(lambda g: np.average(g.international_recruit_pct, weights=g.w), include_groups=False))
+    by_group_simple = now.groupby("income_group").international_recruit_pct.mean()
+    wide = cy.pivot(index="iso3", columns="year", values="international_recruit_pct")
+    return {
+        "year": 2024,
+        "by_income_group": [{"group": g, "weighted": round(float(by_group[g]), 1), "mean": round(float(by_group_simple[g]), 1)} for g in by_group.index],
+        "countries": sorted([{"iso3": r.iso3, "name": r.country_name, "income_group": r.income_group, "share": round(float(r.international_recruit_pct), 1)}
+                             for r in now.itertuples()], key=lambda x: -x["share"]),
+        "mean_abs_change_2019_2024": round(float((wide[2024] - wide[2019]).abs().mean()), 2),
+    }
+
+
 def build(d: Data) -> dict:
     y = panel(d)
     cols = ["elective_wait_weeks", "ed_4hr_pct", "burnout_index", "vacancy_rate_pct", "nurses_per_1000", "beds_per_1000"]
@@ -109,6 +127,7 @@ def build(d: Data) -> dict:
                    "coefficients": coef_table(fe_ed), "stability": stability(y, "ed_4hr_pct")},
         },
         "recovery": recovery_drivers(d),
+        "recruitment": recruitment(d),
         "scatter": [{"v": round(float(a), 1), "b": round(float(b), 1), "y": int(c), "c": i, "r": code}
                     for a, b, c, i, code in y[["vacancy_rate_pct", "burnout_index", "year", "iso3", "system_code"]].itertuples(index=False)],
     }

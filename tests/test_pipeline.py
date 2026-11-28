@@ -112,17 +112,37 @@ def test_m6_persistence_baseline_is_honest(d, ew):
     """The persistence error the app reports must equal a hand computed 'next year equals this year' error."""
     df = early_warning.frame(d)
     data = df.dropna(subset=["target_wait"])
-    test = data[data.year + 1 >= 2023]
-    manual = float(np.mean(np.abs(test.target_wait - test.elective_wait_weeks)))
-    assert ew["model_card"]["wait"]["mae"]["persistence"] == pytest.approx(manual, abs=1e-3)
+    for design, years in (("Expanding window", [2024]), ("Fixed split", [2023, 2024])):
+        test = data[(data.year + 1).isin(years)]
+        manual = float(np.mean(np.abs(test.target_wait - test.elective_wait_weeks)))
+        card = next(x for x in ew["model_card"]["wait"]["designs"] if x["label"] == design)
+        assert card["mae"]["persistence"] == pytest.approx(manual, abs=1e-3)
     h = pd.DataFrame(ew["model_card"]["wait"]["holdout_2024"])
     assert len(h) == 212 and float(np.mean(np.abs(h.actual - h.persistence))) > 0
 
 
 def test_m6_reports_whether_it_beats_baseline(ew):
     for k in ("wait", "ed"):
-        m = ew["model_card"][k]
-        assert m["beats_persistence"] == (m["mae"]["boosted"] < m["mae"]["persistence"])
+        for m in [ew["model_card"][k], *ew["model_card"][k]["designs"]]:
+            assert m["beats_persistence"] == (m["mae"]["boosted"] < m["mae"]["persistence"])
+
+
+def test_m6_forecast_is_current_plus_change(d, ew):
+    """The model predicts change; every 2025 forecast must equal the 2024 value plus a finite change."""
+    now = d.year[d.year.year == 2024].set_index("system_code")
+    for r in ew["regions"][:20]:
+        assert np.isfinite(r["wait_2025"]) and abs(r["wait_2025"] - now.loc[r["id"], "elective_wait_weeks"]) < 10
+
+
+def test_m6_expanding_window_trains_before_it_tests(ew):
+    c = ew["checks"]["wait"]
+    assert c["train_target_years"] == [2020, 2021, 2022, 2023] and c["test_target_years"] == [2024]
+
+
+def test_recruitment_levels_only(d):
+    rec = loop.build(d)["recruitment"]
+    assert rec["mean_abs_change_2019_2024"] < 3  # flat over time, so we never claim it drove recovery
+    assert len(rec["countries"]) == 32
 
 
 def test_m6_forecasts_cover_every_region(ew):
