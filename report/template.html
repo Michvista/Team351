@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Allostat: written analytical report</title>
+<style>{{ css | safe }}</style>
+</head>
+<body>
+{# Section icons: the Allostat custom set, 24 by 24 grid, round caps and joins. #}
+{% macro icon(name, color="#D9573B") -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="{{ color }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name == 'pulse' %}<path d="M2 12h5l2-4 3 9 2.5-7 1.5 2h6"/>
+{% elif name == 'ledger' %}<path d="M2 7h20" opacity=".45"/><path d="M2 7h4l4 10 5-5 7 1"/>
+{% elif name == 'loop' %}<path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/><path d="M20.5 12a8.5 8.5 0 0 1-8.5 8.5"/><path d="M12 20.5A8.5 8.5 0 0 1 3.5 12"/><path d="M3.5 12A8.5 8.5 0 0 1 12 3.5"/><path d="M10 1.5l2 2-2 2"/><path d="M22.5 10l-2 2-2-2"/><path d="M14 22.5l-2-2 2-2"/><path d="M1.5 14l2-2 2 2"/>
+{% elif name == 'load' %}<path d="M3 21h18"/><path d="M5 17v-3h4v3"/><path d="M10 17V9h4v8"/><path d="M15 17V4h4v13"/>
+{% elif name == 'frontier' %}<path d="M3 20c2-9 7-14 18-16"/><circle cx="9" cy="17" r="1"/><circle cx="13" cy="13" r="1"/><circle cx="16" cy="17" r="1"/><circle cx="19" cy="10" r="1"/>
+{% elif name == 'bed' %}<path d="M3 5v15"/><path d="M3 16h18v4"/><path d="M3 12h18v4"/><path d="M6 12V9.5a1.5 1.5 0 0 1 3 0V12"/>
+{% elif name == 'leaf' %}<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15"/><path d="M5 19l8-8"/>
+{% elif name == 'people' %}<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M18 14.5a6 6 0 0 1 3 5.5"/>
+{% elif name == 'brief' %}<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>
+{% elif name == 'flask' %}<path d="M9 2h6"/><path d="M10 2v6.5L4.5 18.5A2.3 2.3 0 0 0 6.5 22h11a2.3 2.3 0 0 0 2-3.5L14 8.5V2"/><path d="M7.5 15h9"/>
+{% elif name == 'sliders' %}<path d="M3 8h18"/><path d="M3 16h18"/><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="16" r="2.5"/>
+{% elif name == 'risk' %}<path d="M10.3 3.9L2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4"/><path d="M12 17h.01"/>
+{% endif %}
+</svg>
+{%- endmacro %}
+{% macro kicker(n, ic, label) %}<div class="kicker">{{ icon(ic) }}<span>{{ n }}&nbsp;&nbsp;{{ label }}</span></div>{% endmacro %}
+{% macro fig(file, caption, width="82%") %}
+<figure class="counted"><img src="{{ charts }}/{{ file }}.png" style="width: {{ width }}" alt="{{ caption }}">
+<figcaption><span class="fig"></span>{{ caption }}</figcaption><div class="src">{{ SOURCE }}</div></figure>
+{% endmacro %}
+{% macro status_chip(st) %}<span class="chip {{ {'recovered': 'sage', 'recovering': 'amber', 'stalled': 'coral', 'worse': 'coral'}[st] }}">{{ {'recovered': 'Recovered', 'recovering': 'Recovering', 'stalled': 'Stalled', 'worse': 'Worse than peak'}[st] }}</span>{% endmacro %}
+
+{# 0. Cover #}
+<section class="cover">
+  <div class="mark">{{ icon('pulse') }}<span>Allostat</span></div>
+  <div>
+    <h1>The pandemic ended. The strain did not.</h1>
+    <p class="tag">How much strain 32 health systems carried, why most never recovered, and how to win back capacity from people instead of procurement.</p>
+  </div>
+  <div>
+    <div class="meta">
+      <div><b>Team 351</b>Michelle Nifemi Olumide and Ifeoma</div>
+      <div><b>10Alytics Global Data Hackathon 2026</b>Track 1: Health. Healthcare capacity, supplies and waste (SDG 12)</div>
+      <div><b>Live app</b><a href="{{ APP_URL }}">{{ APP_URL | replace('https://', '') }}</a></div>
+      <div><b>Code, notebook and data</b><a href="{{ REPO_URL }}">{{ REPO_URL | replace('https://', '') }}</a></div>
+    </div>
+    <p class="notice" style="margin-top: 14pt">The dataset is synthetic. Country names and reference attributes are real; every performance, workforce and spending figure is simulated and the regions are fictional. Every chart carries a synthetic data footer. Do not cite these figures as real world evidence.</p>
+  </div>
+</section>
+
+{# 1. Executive summary #}
+<section class="chapter">
+  {{ kicker('1', 'pulse', 'Executive summary') }}
+  <h1>Retain before you buy</h1>
+  <p class="lede">The board&rsquo;s question: where should we act first to serve more patients, keep essential supplies available and cut avoidable waste, and what happens if we do? We followed 212 health system regions in 32 countries from 2018 Q1 to 2024 Q4. Four findings answer it.</p>
+  <ol class="findings">
+    <li><div class="big">{{ pct(b.shock.ed_low.value) }}<small>ED low, {{ b.shock.ed_low.quarter }}</small></div>
+      <div><b>Intensive care healed; the emergency department broke after the pandemic.</b> ICU occupancy rose from {{ pct(b.shock.icu_by_phase['Pre-Pandemic']) }} before the pandemic to {{ pct(b.shock.icu_by_phase['Acute Pandemic']) }} in the acute phase and returned to {{ pct(b.shock.icu_by_phase['Post-Pandemic']) }}. Emergency department performance hit its low of {{ pct(b.shock.ed_low.value) }} in {{ b.shock.ed_low.quarter }}, after the acute phase, against {{ pct(b.shock.ed_low.mean_2019) }} in 2019; {{ share(s.headline.regions_ed_recovered) }} of regions are back within a point of their 2019 level.</div></li>
+    <li><div class="big">{{ share(s.headline.regions_wait_recovered, 1) }}<small>of 212 regions recovered waits</small></div>
+      <div><b>Only {{ share(s.headline.regions_wait_recovered, 1) }} of regions are back within 5% of their 2019 elective wait.</b> The mean wait went from {{ num(wy[2019], 1) }} weeks in 2019 to {{ num(wy[2021], 1) }} in 2021 and stood at {{ num(wy[2024], 1) }} in 2024. The United Kingdom is the only system whose waits rose after 2021: {{ num(s.headline.uk_wait['2021'], 1) }} weeks to {{ num(s.headline.uk_wait['2024'], 1) }}.</div></li>
+    <li><div class="big">r = {{ num(rc.vacancy_rise, 2) }}<small>vacancy rise and backlog left</small></div>
+      <div><b>Recovery travelled with the workforce, not with spend or beds.</b> Across 32 countries, the share of the 2021 backlog still present in 2024 moved with the rise in vacancies (r = {{ num(rc.vacancy_rise, 2) }}) and burnout (r = {{ num(rc.burnout_rise, 2) }}), not with spend per person (r = {{ prose(rc.spend_level) }}) or the change in beds (r = {{ num(rc.beds_change, 2) }}). Inside regions, a growing queue went with rising burnout the next year (r = {{ num(ll.queue_to_burnout.r, 2) }}).</div></li>
+    <li><div class="big">{{ big(gw.avoidable_bed_days) }}<small>avoidable UK bed days, 2024</small></div>
+      <div><b>Avoidable bed days are capacity already paid for.</b> Against the best quarter of its income group on readmissions and length of stay, {{ share(gw.avoidable_share, 1) }} of United Kingdom bed days were avoidable in 2024, about {{ big(gbr_beds_freed) }} beds&rsquo; worth, at an assumed {{ num(occ * 100) }}% occupancy. Across all 32 systems the share is {{ share(avoid_bd / total_bd) }}.</div></li>
+  </ol>
+  <div class="reco"><b>Headline recommendation: retain before you buy.</b> Protect and refill the workforce first, recover avoidable bed days second, and buy new physical capacity last. A retained nurse adds capacity with almost no new material footprint; a new bed is a procurement event for its whole life.</div>
+  <p class="small">Allostat is a live command centre built on this analysis: <a href="{{ APP_URL }}">{{ APP_URL | replace('https://', '') }}</a>. Every number in this report is computed by the open pipeline in the repository and checked a second way (Section 10). These are associations in simulated data, not proof of cause.</p>
+</section>
+
+{# 2. The question and our approach #}
+<section class="chapter">
+  {{ kicker('2', 'brief', 'The question and our approach') }}
+  <h1>A board question, answered with numbers</h1>
+  <p><b>Who we wrote for.</b> A regional health authority board that makes procurement, capacity and sustainability decisions. It needs a clear number behind every finding and a clear statement of how it was measured.</p>
+  <p><b>The four questions.</b> (1) Which systems are most under strain, and which recovered? (2) What kept systems from recovering? (3) Who uses money, staff and beds most efficiently, and where is capacity wasted? (4) What should the board do first, and what would it change?</p>
+  <p><b>The idea behind the name.</b> Allostatic load is the wear a body builds up under stress that never switches off. We apply it to health systems: the pandemic was the stress, and the workforce is the part that wears.</p>
+  <figure class="counted">
+    <svg class="diagram" viewBox="0 0 760 150" font-family="Allostat Sans" font-size="11">
+      {% set boxes = [('Raw data', 'five CSV tables', '#5B6770'), ('Clean and join', 'region year panel', '#1F6F78'), ('Analysis engine', 'ten modules, M0 to M9', '#0E3B43'), ('JSON exports', 'about 520 KB', '#976219')] %}
+      {% for t, sub, c in boxes %}
+      <rect x="{{ 4 + loop.index0 * 140 }}" y="45" width="122" height="60" rx="6" fill="{{ c }}"/>
+      <text x="{{ 65 + loop.index0 * 140 }}" y="71" text-anchor="middle" fill="#fff" font-weight="600" font-size="11.5">{{ t }}</text>
+      <text x="{{ 65 + loop.index0 * 140 }}" y="89" text-anchor="middle" fill="#fff" opacity=".85" font-size="9.5">{{ sub }}</text>
+      {% if not loop.last %}<path d="M{{ 128 + loop.index0 * 140 }} 75h12" stroke="#0E3B43" stroke-width="1.6"/><path d="M{{ 136 + loop.index0 * 140 }} 71l5 4-5 4" fill="none" stroke="#0E3B43" stroke-width="1.6"/>{% endif %}
+      {% endfor %}
+      {% for t, c, y in [('Allostat app', '#A3412C', 14), ('Written report', '#6B4E71', 59), ('12 slide deck', '#2C6B50', 104)] %}
+      <path d="M548 75 L590 {{ y + 16 }}" stroke="#0E3B43" stroke-width="1.4" fill="none"/>
+      <rect x="592" y="{{ y }}" width="160" height="32" rx="6" fill="{{ c }}"/>
+      <text x="672" y="{{ y + 20 }}" text-anchor="middle" fill="#fff" font-weight="600" font-size="11">{{ t }}</text>
+      {% endfor %}
+    </svg>
+    <figcaption><span class="fig"></span>One pipeline feeds three outputs. The Python pipeline does all the maths once and writes small JSON files; the app, this report and the deck only read them.</figcaption>
+    <div class="src">Pipeline in the repository: pipeline/export.py.</div>
+  </figure>
+  <p><b>The foundation every module shares.</b> Each region is measured against its own average for 2018 Q1 to 2019 Q4, before the pandemic, never against other countries, because a Nigerian region and a Swiss region start in very different places. Performance is quarterly and the staff survey yearly, so quarters are averaged to years before the join: {{ num(1484) }} region years, {{ num(5936) }} region quarters. Overall figures are means across regions; country figures are population weighted.</p>
+  <div class="tablewrap keep"><div class="cap"><span class="fig"></span>The ten analysis modules.</div>
+  <table><thead><tr><th>Module</th><th>Question it answers</th></tr></thead><tbody>
+    {% for m, q in [('M0 Brief baseline', 'Every guiding question in the brief, each with a number'), ('M1 Shock Ledger', 'How deep each system fell, when it turned, how much is left'), ('M2 The Loop', 'What kept systems from recovering, and in what order'), ('M3 Load Index', 'Who carries the most accumulated strain now'), ('M4 Efficiency Frontier', 'Who gets the most care from money, staff and beds'), ('M5 Hidden Waste', 'Capacity lost to avoidable bed days, and its footprint'), ('M6 Early Warning', 'Which regions to watch in 2025'), ('M7 Archetypes', 'Which systems behave alike and need the same fix'), ('M8 Retain vs Buy', 'Refill posts or add beds: which shortens the queue'), ('M9 Validation', 'Are the numbers right and the claims fair')] %}
+    <tr><td>{{ m }}</td><td>{{ q }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+{# 3. Capacity #}
+<section class="chapter">
+  {{ kicker('3', 'ledger', 'Capacity') }}
+  <h1>Intensive care recovered. The queue did not.</h1>
+  <p>Emergency department performance did not fall furthest in the acute phase. It kept falling into the Recovery phase and hit its low of {{ pct(b.shock.ed_low.value) }} in {{ b.shock.ed_low.quarter }}; {{ b.shock.ed_worst_quarter_by_phase.get('Recovery', 0) }} of 32 countries had their worst quarter then.</p>
+  {{ fig('m0_ed_by_quarter', 'The emergency department broke after the pandemic, not during it: the low came in ' ~ b.shock.ed_low.quarter ~ '.') }}
+  <h2>The resilience triangle</h2>
+  <p>For every region we draw the quarterly gap from its own baseline. <b>Depth</b> is the worst gap, <b>lost capacity</b> is the area of all positive gaps, and <b>still present</b> is the 2024 gap divided by depth: 10% or less is Recovered, up to 50% Recovering, up to 100% Stalled, above that Worse than peak. On elective waits, {{ status_counts.wait.get('recovered', 0) }} countries are Recovered, {{ status_counts.wait.get('recovering', 0) }} Recovering and {{ status_counts.wait.get('stalled', 0) }} Stalled; on the emergency department none is Recovered.</p>
+  <p>The comparison that matters: Germany went {{ num(deu_w.depth, 1) }} weeks deep, a bigger shock, and {{ share(deu_w.unrecovered) }} is left. The United Kingdom went {{ num(gbr_w.depth, 1) }} weeks deep and {{ share(gbr_w.unrecovered) }} is still there, about {{ num(gbr_w.depth * gbr_w.unrecovered, 1) }} extra weeks. Germany was hit harder and recovered; the United Kingdom was hit less and is stuck.</p>
+  {{ fig('m1_uk_triangle', 'The United Kingdom queue barely turned: ' ~ share(gbr_w.unrecovered) ~ ' of its waiting list shock is still present in 2024.') }}
+  <h2>Accumulated strain now</h2>
+  <p>The Load Index adds five strains, each measured against a region&rsquo;s own baseline: elective wait, ED shortfall, ICU occupancy, burnout and vacancy, weighted 0.2 each. {{ ld.countries[0].name }} carries the most strain in 2024 ({{ num(ld.countries[0].load, 3) }}), followed by {{ ld.countries[1].name }} and {{ ld.countries[2].name }}. Moving any weight by 0.1 shifts the top five by at most {{ ld.sensitivity.max_rank_shift }} places, so the ranking does not depend on our weights.</p>
+  {{ fig('m3_load_ranking', ld.countries[0].name ~ ' carries the most accumulated strain of the 32 systems in 2024.', '58%') }}
+</section>
+
+{# 4. Supply availability #}
+<section class="chapter">
+  {{ kicker('4', 'people', 'Supply availability') }}
+  <h1>The workforce is the scarcest supply</h1>
+  <p>The dataset has no stock or equipment columns, so we treat the supply the brief cares about most, clinical staff, as the supply to protect. The evidence points to a loop.</p>
+  <figure class="counted">
+    <svg class="diagram" viewBox="0 0 760 250" font-family="Allostat Sans">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#D9573B"/></marker></defs>
+      {% for x, y, t, sub, c in [(380, 34, 'Queue grows', 'elective waits and ED delays', '#0E3B43'), (620, 125, 'Staff burn out', 'burnout index rises', '#A3412C'), (380, 216, 'Posts go empty', 'vacancy rate climbs', '#976219'), (140, 125, 'Capacity shrinks', 'fewer patients seen', '#1F6F78')] %}
+      <rect x="{{ x - 95 }}" y="{{ y - 24 }}" width="190" height="48" rx="6" fill="{{ c }}"/>
+      <text x="{{ x }}" y="{{ y - 3 }}" text-anchor="middle" fill="#fff" font-weight="600" font-size="13">{{ t }}</text>
+      <text x="{{ x }}" y="{{ y + 13 }}" text-anchor="middle" fill="#fff" opacity=".85" font-size="10">{{ sub }}</text>
+      {% endfor %}
+      <path d="M478 40 Q590 52 610 98" stroke="#D9573B" stroke-width="2.2" fill="none" marker-end="url(#ah)"/>
+      <path d="M610 152 Q590 205 478 210" stroke="#D9573B" stroke-width="2.2" fill="none" marker-end="url(#ah)"/>
+      <path d="M282 210 Q170 205 150 152" stroke="#D9573B" stroke-width="2.2" fill="none" marker-end="url(#ah)"/>
+      <path d="M150 98 Q170 52 282 40" stroke="#D9573B" stroke-width="2.2" fill="none" marker-end="url(#ah)"/>
+      <text x="612" y="66" font-family="Allostat Mono" font-size="10" fill="#0E3B43">r = {{ num(ll.queue_to_burnout.r, 2) }}, next year</text>
+      <text x="612" y="190" font-family="Allostat Mono" font-size="10" fill="#0E3B43">r = {{ num(lp.within_region.vacancy_burnout, 2) }}, same year</text>
+      <text x="148" y="190" text-anchor="end" font-family="Allostat Mono" font-size="10" fill="#0E3B43">r = {{ num(lp.within_region.vacancy_wait, 2) }} with waits</text>
+      <text x="148" y="66" text-anchor="end" font-family="Allostat Mono" font-size="10" fill="#0E3B43">{{ num(coef_w.nurses_per_1000.coef, 2) }} wk per nurse</text>
+      <text x="380" y="122" text-anchor="middle" font-family="Allostat Display" font-size="18" fill="#0E3B43">The Loop</text>
+      <text x="380" y="140" text-anchor="middle" font-size="10" fill="#5B6770">what kept systems from recovering</text>
+    </svg>
+    <figcaption><span class="fig"></span>The queue grew, staff burned out, posts went empty and capacity shrank, so the queue stayed long. Each arrow carries the number behind it.</figcaption>
+    <div class="src">{{ SOURCE }}</div>
+  </figure>
+  <h2>Three tests, from simplest to strongest</h2>
+  <p><b>Within region.</b> Removing each region&rsquo;s own average, burnout moved with waits at r = {{ num(lp.within_region.burnout_wait, 2) }} and against ED performance at r = {{ prose(lp.within_region.burnout_ed) }}; vacancy and burnout moved together at r = {{ num(lp.within_region.vacancy_burnout, 2) }} (r = {{ num(lp.within_region.vacancy_burnout_overall, 2) }} without removing averages). <b>Lead and lag.</b> This year&rsquo;s change in waits against next year&rsquo;s change in burnout gives r = {{ num(ll.queue_to_burnout.r, 2) }}; the reverse order gives {{ num(ll.burnout_to_queue.r, 2) }}, so the queue tends to move first. <b>Fixed effects.</b> Waits regressed on all factors at once, with region and year effects and errors clustered by country (Table 2).</p>
+  <div class="tablewrap keep"><div class="cap"><span class="fig"></span>Each region compared with itself over time: change in elective wait (weeks) and ED 4 hour performance (points) for one more unit of each factor, with 90% intervals and the range when any one country is left out. {{ num(lp.models.wait.n) }} region years.</div>
+  <table><thead><tr><th>Factor</th><th class="n">Wait</th><th class="n">90% range</th><th class="n">p</th><th class="n">Leave one out</th><th class="n">ED</th><th class="n">p</th></tr></thead><tbody>
+    {% for c in lp.models.wait.coefficients %}{% set e = coef_e[c.term] %}{% set st = stab[c.term] %}
+    <tr><td>{{ c.label }}</td><td class="n">{{ num(c.coef, 3) }}</td><td class="n">{{ num(c.lo, 3) }} to {{ num(c.hi, 3) }}</td><td class="n">{{ num(c.p, 3) }}</td><td class="n">{{ num(st.min, 3) }} to {{ num(st.max, 3) }}</td><td class="n">{{ num(e.coef, 3) }}</td><td class="n">{{ num(e.p, 3) }}</td></tr>
+    {% endfor %}
+  </tbody></table>
+  <p class="src">{{ SOURCE }}</p></div>
+  <p>One more point of vacancy went with {{ num(coef_w.vacancy_rate_pct.coef, 3) }} more weeks of wait (p = {{ num(coef_w.vacancy_rate_pct.p, 3) }}); one more nurse per 1,000 with {{ num(-coef_w.nurses_per_1000.coef, 2) }} fewer weeks (p = {{ num(coef_w.nurses_per_1000.p, 3) }}). Spend was not significant (p = {{ num(coef_w.log_spend.p, 2) }}). Beds carry a positive sign for waits because beds and waits both drifted down over the same years; we read that as a shared trend, not as beds lengthening waits.</p>
+  {{ fig('m2_recovery_drivers', 'Recovery travelled with the workforce: the backlog left in 2024 moved with the rise in vacancies and burnout, not with spend or beds.') }}
+  <h2>Recruit ethically, train locally</h2>
+  <p>In {{ rec.year }}, {{ share(rec.countries[0].share / 100) }} of {{ rec.countries[0].name }}&rsquo;s doctors and {{ share(rec.countries[1].share / 100) }} of {{ rec.countries[1].name }}&rsquo;s trained abroad, against an average of {{ pct(rec_group['High income'].mean) }} across high income systems and {{ pct(rec_group['Lower middle income'].mean) }} across lower middle income systems. The share is almost flat over time (it moved {{ num(rec.mean_abs_change_2019_2024, 2) }} points on average from 2019 to 2024), so these are levels that describe each system, not evidence that recruitment drove recovery. Refilling posts by importing staff moves the shortage to countries that can least afford it.</p>
+  {{ fig('m2_recruitment', 'Some of the best staffed systems rely on doctors trained abroad; lower income systems train almost all of their own.', '72%') }}
+</section>
+
+{# 5. Wastage and procurement #}
+<section class="chapter">
+  {{ kicker('5', 'frontier', 'Wastage and procurement') }}
+  <h1>Capacity already paid for, and inputs sitting idle</h1>
+  <h2>Efficiency Frontier</h2>
+  <p>Data Envelopment Analysis asks, for each system, whether a mix of other systems delivers at least its care with less input. Inputs are spend per person and doctors, nurses and beds per 1,000; the output is a combined care score of ED performance, shortness of waits and staying out of hospital. A score of 0.8 means the same results were possible with 20% less of every input. With three separate outputs, {{ fr.efficient_global_three_outputs }} of 32 systems scored 1 and the method could not separate them, so the outputs are combined: {{ fr.efficient_global }} systems now score 1. Dropping any single input leaves the scores correlated at r = {{ robust_text }}.</p>
+  <p>The United Kingdom scores {{ num(gbr_fr.score, 2) }}: its 2024 results were reachable with {{ share(1 - gbr_fr.score) }} less of every input. Beyond that, it holds about {{ num(gbr_fr.slack.beds_per_1000, 2) }} beds per 1,000 and {{ num(gbr_fr.slack.health_spend_per_capita_usd) }} USD per person more than the frontier needs for its results. Against income peers only it scores {{ num(gbr_fr.score_within, 2) }}.</p>
+  {{ fig('m4_frontier', 'More money did not buy more care: several of the highest spenders sit far below the frontier.', '70%') }}
+  <h2>Hidden Waste</h2>
+  <p>There are no supply or waste columns in the data, so we derive avoidable bed days with stated formulas. Admissions = beds &times; 365 &times; occupancy &divide; length of stay, with occupancy assumed at {{ num(occ * 100) }}%. Avoidable readmissions and excess stay are measured against the 25th percentile of the same income group, floored at zero. For the United Kingdom in 2024: {{ big(gw.total_bed_days) }} occupied bed days, of which {{ big(gw.readmission_bed_days) }} from avoidable readmissions and {{ big(gw.excess_stay_bed_days) }} from stays longer than peers, {{ big(gw.avoidable_bed_days) }} in all. That is about {{ big(gbr_beds_freed) }} beds&rsquo; worth of capacity and {{ big(gw.avoidable_bed_days / gw.peer_los) }} more stays a year at the peer length of stay of {{ num(gw.peer_los, 2) }} days, with no procurement. Japan and South Korea report long stays that include long term care, so their excess stay is overstated; beds freed do not depend on the occupancy assumption, bed days scale with it.</p>
+  {{ fig('m5_uk_waterfall', 'A fifth of United Kingdom bed days are avoidable against the best quarter of its income group.', '56%') }}
+</section>
+
+{# 6. Environmental impact: continues on the same page as Hidden Waste #}
+<section class="flow" style="margin-top: 18pt">
+  {{ kicker('6', 'leaf', 'Environmental impact') }}
+  <h1>Every avoidable bed day has a footprint</h1>
+  <p>An avoidable bed day still uses energy and water and produces clinical waste and carbon; we apply published factors per occupied bed day. Every new bed is a procurement event, from frame and mattress to monitors, consumables, cleaning, energy, water and clinical waste for its whole life, while a retained nurse or doctor adds capacity with almost none of that.</p>
+  <div class="tablewrap keep"><div class="cap"><span class="fig"></span>Yearly footprint of United Kingdom avoidable bed days in 2024, and of adding one bed per 1,000 people ({{ big(new_beds) }} beds, {{ big(new_bed_days) }} bed days a year at {{ num(sim.occupancy * 100) }}% occupancy).</div>
+  <table><thead><tr><th>Footprint</th><th class="n">Per bed day</th><th class="n">Avoidable bed days</th><th class="n">One extra bed per 1,000</th><th class="n">Retained staff</th></tr></thead><tbody>
+    {% for f in factors %}{% set unit = {'waste_kg': ('t', 1000), 'energy_kwh': ('MWh', 1000), 'water_l': ('m³', 1000), 'carbon_kg': ('t CO2e', 1000)}[f.key] %}
+    <tr><td>{{ f.label }}</td><td class="n">{{ num(f.value, 1 if f.value < 10 else 0) }} {{ f.unit | replace(' per bed day', '') }}</td><td class="n">{{ big(footprint_gbr[f.key] / unit[1]) }} {{ unit[0] }}</td><td class="n">{{ big(footprint_new[f.key] / unit[1]) }} {{ unit[0] }}</td><td class="n">none new</td></tr>
+    {% endfor %}
+  </tbody></table><p class="src">{{ SOURCE }} Factors are published averages applied to simulated bed days.</p></div>
+  <div class="tablewrap"><div class="cap"><span class="fig"></span>Footprint factors and their sources.</div>
+  <table><thead><tr><th style="width: 15%">Factor</th><th style="width: 19%">Value per bed day</th><th>Source, year and link</th></tr></thead><tbody>
+    {% for f in factors %}
+    <tr><td>{{ f.label }}</td><td class="mono">{{ num(f.value, 1 if f.value < 10 else 0) }} {{ f.unit | replace(' per bed day', '') }}{% if f.value_lower_income is defined %}; {{ num(f.value_lower_income, 1) }} outside high income{% endif %}</td>
+      <td class="srccell">{% for src in f.sources %}<div>{{ src.name }}, {{ src.year }}. {{ src.note }} <a href="{{ src.url }}">{{ src.url }}</a></div>{% endfor %}</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+</section>
+
+{# 7. Early warning and archetypes #}
+<section class="chapter">
+  {{ kicker('7', 'load', 'Early warning and archetypes') }}
+  <h1>Which regions to watch, and which systems need the same fix</h1>
+  <h2>Early warning model</h2>
+  <p>A gradient boosting model predicts each region&rsquo;s change in elective wait and ED performance next year and adds it to this year&rsquo;s value. Its features include each region&rsquo;s gap from its own pre pandemic baseline, because regions far from normal tend to drift back. It is judged against a plain rule, &ldquo;next year equals this year&rdquo;, on years it never saw, under two designs.</p>
+  <div class="tablewrap keep"><div class="cap"><span class="fig"></span>Model card: average absolute error on held out years. Lower is better.</div>
+  <table><thead><tr><th>Design</th><th>Train on targets</th><th>Test on</th><th class="n">Wait: model</th><th class="n">Wait: rule</th><th class="n">ED: model</th><th class="n">ED: rule</th><th>Beats the rule</th></tr></thead><tbody>
+    {% for label in ['Expanding window', 'Fixed split'] %}{% set w = design.wait[label] %}{% set e = design.ed[label] %}
+    <tr><td>{{ label }}</td><td>{{ w.train_targets }}</td><td>{{ w.test_targets }}</td><td class="n">{{ num(w.mae.boosted, 2) }}</td><td class="n">{{ num(w.mae.persistence, 2) }}</td><td class="n">{{ num(e.mae.boosted, 2) }}</td><td class="n">{{ num(e.mae.persistence, 2) }}</td><td>{{ 'Yes' if w.beats_persistence and e.beats_persistence else 'No' }}</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+  <p>Trained on every earlier year and tested on 2024, the model misses waits by {{ num(mc.wait.mae.boosted, 2) }} weeks on average against {{ num(mc.wait.mae.persistence, 2) }} for the rule, {{ share(mc.wait.improvement_vs_persistence) }} better, and ED by {{ num(mc.ed.mae.boosted, 2) }} points against {{ num(mc.ed.mae.persistence, 2) }}. Trained only on the shock years 2020 to 2022, it loses: it never saw a calm year. With one recovery cycle in the data the result is promising, not proven. SHAP values explain every forecast and add up exactly to each predicted change (largest error {{ num(ew.checks.wait.shap_additivity_max_error, 6) }}). The strongest signals are {{ ew.importance.wait[:3] | map(attribute='feature') | map('lower') | join(', ') }}.</p>
+  {{ fig('m6_holdout', 'Trained on every earlier year, the model beats the simple rule on 2024: the rule overpredicts because it cannot see recovery coming.') }}
+  <div class="tablewrap keep"><div class="cap"><span class="fig"></span>2025 watch list: the ten regions ranked highest by projected change in wait and ED relative to every other region.</div>
+  <table><thead><tr><th class="n">#</th><th>Region</th><th class="n">Wait 2024 to 2025</th><th class="n">ED 2024 to 2025</th><th>Main signals</th></tr></thead><tbody>
+    {% for r in top_risk %}<tr><td class="n">{{ r.rank }}</td><td>{{ r.name }}</td><td class="n">{{ num(r.wait_2024, 1) }} to {{ num(r.wait_2025, 1) }}</td><td class="n">{{ num(r.ed_2024, 1) }} to {{ num(r.ed_2025, 1) }}</td><td class="small">{{ r.drivers | map(attribute='feature') | join(', ') or 'None stand out' }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <h2>Archetypes</h2>
+  <p>K means on seven standardised country features (accumulated strain, wait shock left, ED gap, efficiency, spend, and the change in burnout and vacancy since 2019). Silhouette scores were close at every k ({% for kk, v in arch.silhouette.items() %}k {{ kk }}: {{ num(v, 2) }}{{ ', ' if not loop.last }}{% endfor %}), so the structure is weak at every k. We use k = {{ arch.k }}, the most groups that still read as one plain sentence each; at k = 3 the fully recovered Nordics and Germany are merged with fifteen slower systems. The United Kingdom sits alone because it is the only system whose waits got worse after 2021.</p>
+  <div class="tablewrap keep"><div class="cap"><span class="fig"></span>The four archetypes and one prescription each.</div>
+  <table><thead><tr><th style="width: 20%">Archetype</th><th style="width: 40%">Members</th><th>Prescription</th></tr></thead><tbody>
+    {% for g in arch.groups %}<tr><td><b>{{ g.name }}</b></td><td class="small">{{ g.members | map('extract_name') | join(', ') }}</td><td>{{ g.prescription }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+{# 8. Actionable insights #}
+<section class="chapter">
+  {{ kicker('8', 'sliders', 'Actionable insights for the board') }}
+  <h1>Five actions, in order</h1>
+  <p>In this data, regions that cut vacancies or added nurses saw shorter waits; regions that added beds saw no measurable change in waits, though their ED times improved. For the United Kingdom, refilling 3 points of vacancy and adding one nurse per 1,000 is associated with {{ num(-retain_eg, 2) }} fewer weeks of wait, from {{ num(gbr_wait, 1) }} weeks, with no new material footprint.</p>
+  <div class="tablewrap"><div class="cap"><span class="fig"></span>Recommendations with owner, measure, expected effect and caveat.</div>
+  <table><thead><tr><th style="width: 19%">Action</th><th style="width: 14%">Owner</th><th style="width: 20%">Measure to track</th><th style="width: 24%">Expected effect</th><th>Caveat</th></tr></thead><tbody>
+    <tr><td><b>1. Retain and refill posts first</b></td><td>Chief people officer</td><td>Vacancy rate and burnout index, each survey year</td><td>Each point of vacancy refilled is associated with {{ num(k.wait.vacancy_rate_pct.coef, 3) }} fewer weeks of wait; each extra nurse per 1,000 with {{ num(-k.wait.nurses_per_1000.coef, 2) }} fewer</td><td>Associations in simulated data; the 90% range widens for large changes</td></tr>
+    <tr><td><b>2. Cut avoidable readmissions and long stays</b></td><td>Medical director and chief nurse</td><td>30 day readmission % and average length of stay, quarterly</td><td>Matching the best quarter of peers frees {{ big(gw.avoidable_bed_days) }} UK bed days a year, about {{ big(gbr_beds_freed) }} beds</td><td>Readmission is a proxy for unsafe stays; occupancy of {{ num(occ * 100) }}% is assumed</td></tr>
+    <tr><td><b>3. Release idle beds before buying more</b></td><td>Director of estates and finance</td><td>Efficiency score and bed slack, yearly</td><td>The UK holds about {{ num(gbr_fr.slack.beds_per_1000, 2) }} beds per 1,000 above what its results need; adding beds shows no wait benefit here</td><td>Beds are associated with better ED times; check local ED pressure first</td></tr>
+    <tr><td><b>4. Recruit ethically, train locally</b></td><td>Chief people officer and workforce planning</td><td>Share of new posts filled by staff trained abroad, and local training places</td><td>Refills posts without moving the shortage to countries that can least afford it</td><td>The data shows levels only; it does not show recruitment drove recovery</td></tr>
+    <tr><td><b>5. Adopt the early warning as a quarterly board metric</b></td><td>Board performance committee</td><td>Watch list rank and forecast error against the simple rule, each quarter</td><td>Flags regions drifting from their own baseline a year ahead; beat the rule by about a third on 2024</td><td>One recovery cycle of data; keep reporting the error so the board sees when it stops working</td></tr>
+  </tbody></table></div>
+  <div class="reco"><b>Retain before you buy.</b> Protect and refill the workforce first, recover avoidable bed days second, buy new physical capacity last. The cheapest and greenest capacity a board can add is the staff it already has.</div>
+</section>
+
+{# 9. Answers to the brief #}
+<section class="chapter">
+  {{ kicker('9', 'brief', 'Answers to the brief') }}
+  <h1>Every guiding question, with its number</h1>
+  <div class="tablewrap"><div class="cap"><span class="fig"></span>Short answers to the guiding items in the five analysis areas. Overall figures are means across regions; country figures are population weighted.</div>
+  <table><thead><tr><th style="width: 15%">Area</th><th style="width: 27%">Question</th><th>Answer</th></tr></thead><tbody>
+    {% for area, q, a in answers %}<tr><td class="small">{{ area }}</td><td>{{ q }}</td><td>{{ a }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="small">On recorded cancer: low income rates are low partly because fewer cases are diagnosed and registered and populations are younger, not only because fewer cancers occur.</p>
+</section>
+
+{# 10. Method notes #}
+<section class="chapter">
+  {{ kicker('10', 'flask', 'Method notes') }}
+  <h1>The measure behind every headline number</h1>
+  <div class="tablewrap"><div class="cap"><span class="fig"></span>Measure, filter, period and weighting for each headline number in Sections 1 to 8.</div>
+  <table><thead><tr><th style="width: 24%">Number</th><th style="width: 30%">Measure and filter</th><th style="width: 16%">Period</th><th style="width: 16%">Weighting</th><th>Module</th></tr></thead><tbody>
+    {% for row in [
+      ('ICU ' ~ pct(b.shock.icu_by_phase['Pre-Pandemic']) ~ ', ' ~ pct(b.shock.icu_by_phase['Acute Pandemic']) ~ ', ' ~ pct(b.shock.icu_by_phase['Post-Pandemic']), 'ICU occupancy %, all regions, grouped by pandemic phase', '2018 Q1 to 2024 Q4', 'Region mean', 'M0'),
+      ('ED low ' ~ pct(b.shock.ed_low.value) ~ ', ' ~ b.shock.ed_low.quarter, 'ED 4 hour %, mean across regions per quarter, lowest quarter', '2018 Q1 to 2024 Q4', 'Region mean', 'M0'),
+      (share(s.headline.regions_ed_recovered) ~ ' of regions back on ED', 'Region 2024 mean within 1 point of its 2019 mean', '2019 and 2024', 'Regions counted', 'M1'),
+      (share(s.headline.regions_wait_recovered, 1) ~ ' of regions back on waits', 'Region 2024 mean wait within 5% of its 2019 mean', '2019 and 2024', 'Regions counted', 'M1'),
+      ('Waits ' ~ num(wy[2019], 1) ~ ', ' ~ num(wy[2021], 1) ~ ', ' ~ num(wy[2024], 1) ~ ' weeks', 'Elective wait, mean across regions by year', '2019, 2021, 2024', 'Region mean', 'M0'),
+      ('UK ' ~ num(s.headline.uk_wait['2021'], 1) ~ ' to ' ~ num(s.headline.uk_wait['2024'], 1) ~ ' weeks', 'UK regions, mean elective wait by year', '2021 and 2024', 'Region mean', 'M0'),
+      ('Status, depth, still present', 'Gap from own 2018 Q1 to 2019 Q4 baseline; depth from 2020 Q2; still present = 2024 mean gap / depth', '2018 Q1 to 2024 Q4', 'Population weighted country series', 'M1'),
+      ('Recovery r ' ~ num(rc.vacancy_rise, 2) ~ ', ' ~ num(rc.burnout_rise, 2) ~ ', ' ~ prose(rc.spend_level) ~ ', ' ~ num(rc.beds_change, 2), 'Correlation across 32 countries with the 2021 backlog left in 2024', '2019 to 2024', 'Population weighted', 'M2'),
+      ('Within region r ' ~ num(lp.within_region.burnout_wait, 2) ~ ', lead ' ~ num(ll.queue_to_burnout.r, 2), 'Region mean removed; year on year changes lagged one year', '2018 to 2024', 'Region years', 'M2'),
+      ('Coefficients and p values', 'OLS with region and year effects, errors clustered by country, 90% intervals', '2018 to 2024', '1,484 region years', 'M2'),
+      ('Load ' ~ num(ld.countries[0].load, 3) ~ ' (' ~ ld.countries[0].name ~ ')', 'Sum of 0.2 times five strains against own baseline; tiers by tertile of regions', '2024', 'Population weighted', 'M3'),
+      ('UK efficiency ' ~ num(gbr_fr.score, 2), 'Input oriented DEA, variable returns, combined care score', '2024', 'Country level', 'M4'),
+      ('UK ' ~ big(gw.avoidable_bed_days) ~ ' bed days', 'Readmissions and stay above the income group 25th percentile; occupancy ' ~ num(occ * 100) ~ '% assumed', '2024', 'Regions summed', 'M5'),
+      ('Model error ' ~ num(mc.wait.mae.boosted, 2) ~ ' against ' ~ num(mc.wait.mae.persistence, 2), 'Mean absolute error of next year wait, 212 held out regions', 'Test 2024', 'Region years', 'M6'),
+      ('Archetypes, k = ' ~ arch.k, 'K means on seven standardised country features; silhouette for k = 3 to 6', '2019 to 2024', 'Country level', 'M7'),
+      ('Retain example ' ~ num(-retain_eg, 2) ~ ' weeks', 'M2 coefficients applied to minus 3 points of vacancy and plus 1 nurse per 1,000', '2024 baseline', 'Population weighted', 'M8'),
+    ] %}<tr><td>{{ row[0] }}</td><td>{{ row[1] }}</td><td>{{ row[2] }}</td><td>{{ row[3] }}</td><td>{{ row[4] }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p><b>Validation (M9).</b> Row counts are checked after every join ({{ num(5936) }} quarter rows, {{ num(1484) }} year rows). Every headline number is recomputed by a second route straight from the raw files: {{ matches }} checks match and {{ misses }} fail in the current log. Regression coefficients are refitted 32 times, leaving one country out each time. Twenty automated tests cover the joins, the resilience triangle on a hand made series, DEA on a toy case, the waste arithmetic by hand and the early warning model&rsquo;s leakage, SHAP and baseline checks.</p>
+</section>
+
+{# 11. Limitations #}
+<section class="chapter">
+  {{ kicker('11', 'risk', 'Limitations') }}
+  <h1>What this analysis cannot tell you</h1>
+  <ul class="tight">
+    <li><b>Every figure is simulated.</b> Patterns show how the scenario was built, not how real systems behave. Country names and attributes are real, which makes it tempting to read the results as real; they are not.</li>
+    <li><b>Associations, not causes.</b> Region and year effects remove fixed differences and shared shocks, but not every confounder. The timing evidence points one way, which is suggestive, not proof.</li>
+    <li><b>Crude disease rates.</b> Cardiovascular and cancer rates are not age standardised, so older countries look sicker. Only diabetes is age adjusted, so it is the only disease rate we compare across countries with confidence.</li>
+    <li><b>Readmissions are a proxy.</b> We use 30 day readmissions to stand in for failed or unsafe stays. The data has no infection, hygiene or equipment measures; ward hygiene data is the next layer to collect.</li>
+    <li><b>No supply or waste columns.</b> Hidden Waste uses stated formulas and published footprint factors applied to simulated bed days. Occupancy of {{ num(occ * 100) }}% is an assumption that the app lets readers change.</li>
+    <li><b>Long term care inside stays.</b> Japan and South Korea report long stays that include long term care. Their excess stay, and so their avoidable bed days, are overstated.</li>
+    <li><b>Estimated 2024 excess deaths.</b> Excess mortality for 2024 is an estimate in the source. It enters only one model as a control.</li>
+    <li><b>One recovery cycle for the early warning model.</b> It beats &ldquo;next year equals this year&rdquo; by about {{ share(mc.wait.improvement_vs_persistence) }} on waits when tested on 2024, but loses when trained only on 2020 to 2022. One calm year of training data is too little to call it proven, so it is presented as a watch list.</li>
+    <li><b>Weak archetype structure.</b> Silhouette scores are low at every k. The groups are a starting point for a conversation, not a classification.</li>
+    <li><b>Recovery status by formula.</b> By its own formula the United Kingdom&rsquo;s waits read as Stalled ({{ share(gbr_w.unrecovered) }} of the shock left), not Worse than peak, because its 2024 average sits just under its worst quarter. Its rise after 2021 is reported separately.</li>
+  </ul>
+</section>
+
+{# 12. Implementation and scale; 13. Team #}
+<section class="chapter">
+  {{ kicker('12', 'flask', 'Implementation and scale') }}
+  <h1>From synthetic data to a real board pack</h1>
+  <p><b>Who uses it.</b> A regional health authority board and its executive team: the chief people officer for workforce actions, the medical director and chief nurse for readmissions and stays, the director of estates and finance for beds, and the performance committee for the quarterly watch list.</p>
+  <p><b>Real data it would plug into.</b> WHO Global Health Observatory and OECD Health Statistics for country level beds, staff and spend; in England, NHS England statistics on referral to treatment waiting times, A&amp;E attendances and emergency admissions, NHS workforce statistics and the NHS Staff Survey for vacancy and burnout.</p>
+  <p><b>The data contract.</b> The same five tables the pipeline already reads: country (reference attributes), date (quarters and phases), health system (regions and population), health performance (region by quarter) and workforce (region by survey year). Any feed that fills those columns runs through unchanged, and the validation step refuses to export if row counts or second route checks fail.</p>
+  <p><b>A 90 day pilot.</b> Days 1 to 30: map one region&rsquo;s published feeds to the five tables and rerun the pipeline. Days 31 to 60: compare the Shock Ledger and Load Index with the board&rsquo;s own performance reports and tune the occupancy assumption to local data. Days 61 to 90: put the watch list and the Retain vs Buy view in the board pack for one quarter and track the forecast error against the simple rule.</p>
+  <p><b>Privacy.</b> Allostat uses only aggregate data at region level. It holds no patient records and needs none.</p>
+
+  <div style="margin-top: 18pt">{{ kicker('13', 'people', 'Team, roles and how we used AI') }}</div>
+  <h2 style="margin-top: 2pt">Team 351</h2>
+  <ul class="tight">
+    <li><b>Michelle Nifemi Olumide</b>, team lead: clinical framing, analysis, product and pitch.</li>
+    <li><b>Ifeoma</b>: number checks, brief answers, footprint source hunt, proofreading, method and limitations slides.</li>
+  </ul>
+  <h2>How we used AI</h2>
+  <p>An AI coding assistant helped write the pipeline and app code, draft chart and page copy, and research footprint factor sources. The team set the questions, framing and design rules, and checked every headline number against an independent recomputation (see validation_log.md).</p>
+  <p class="small">Live app: <a href="{{ APP_URL }}">{{ APP_URL }}</a>. Code, notebook, data and this report&rsquo;s source: <a href="{{ REPO_URL }}">{{ REPO_URL }}</a>.</p>
+</section>
+</body>
+</html>

@@ -7,6 +7,7 @@ with units, palette colours only, and the synthetic data footer. Run after expor
 from __future__ import annotations
 
 import json
+import textwrap
 
 import matplotlib
 
@@ -18,15 +19,57 @@ from matplotlib import font_manager as fm  # noqa: E402
 from .config import CHARTS, NORDICS_AND_GERMANY, ROOT, SYNTHETIC_NOTICE, WEB_DATA  # noqa: E402
 
 FONTS = ROOT / "report" / "fonts"
-for f in FONTS.glob("*.ttf"):
-    fm.fontManager.addfont(str(f))
+STATIC = FONTS / "static"
+# The app's fonts ship as variable fonts; matplotlib cannot pick a weight inside one, so cut fixed
+# instances once: Zodiak for titles, Schibsted Grotesk for text, Martian Mono for figures.
+INSTANCES = {
+    "Zodiak-Medium.ttf": ("Zodiak-Variable.ttf", {"wght": 500}),
+    "SchibstedGrotesk-Regular.ttf": ("SchibstedGrotesk.ttf", {"wght": 400}),
+    "SchibstedGrotesk-SemiBold.ttf": ("SchibstedGrotesk.ttf", {"wght": 600}),
+    "SchibstedGrotesk-Italic.ttf": ("SchibstedGrotesk-Italic.ttf", {"wght": 400}),
+    "MartianMono-Regular.ttf": ("MartianMono.ttf", {"wght": 400, "wdth": 100}),
+}
+
+
+def ensure_static_fonts() -> None:
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib.instancer import instantiateVariableFont
+    STATIC.mkdir(exist_ok=True)
+    families = {"Zodiak": "Allostat Display", "Schibsted": "Allostat Sans", "Martian": "Allostat Mono"}
+    for out, (src, axes) in INSTANCES.items():
+        if (STATIC / out).exists():
+            continue
+        font = instantiateVariableFont(TTFont(FONTS / src), axes)
+        family = next(v for k, v in families.items() if out.startswith(k))
+        style = "Italic" if "Italic" in out else "Regular"
+        font["OS/2"].usWeightClass = int(axes["wght"])
+        for rec in font["name"].names:
+            if rec.nameID in (1, 16):
+                rec.string = family
+            elif rec.nameID in (2, 17):
+                rec.string = style
+            elif rec.nameID in (4, 6):
+                rec.string = out.removesuffix(".ttf")
+        if style == "Italic":
+            font["OS/2"].fsSelection |= 1
+            font["head"].macStyle |= 2
+        font.save(STATIC / out)
+    for f in STATIC.glob("*.ttf"):
+        fm.fontManager.addfont(str(f))
+
+
+ensure_static_fonts()
+DISPLAY = fm.FontProperties(fname=str(STATIC / "Zodiak-Medium.ttf")).get_name()
+MONO = fm.FontProperties(fname=str(STATIC / "MartianMono-Regular.ttf")).get_name()
+SANS = fm.FontProperties(fname=str(STATIC / "SchibstedGrotesk-Regular.ttf")).get_name()
 
 INK, SLATE, MUTED, LINE, PAPER = "#0E3B43", "#5B6770", "#8A949B", "#D9D4CA", "#F6F4EF"
 TEAL, TEAL100, CORAL, CORAL300, AMBER, SAGE, PLUM, OLIVE, SLATE200 = "#1F6F78", "#DBE8E9", "#D9573B", "#EBA899", "#C98321", "#3A8F6B", "#6B4E71", "#7A8B3A", "#CBCED1"
-INCOME = {"High income": TEAL, "Upper middle income": PLUM, "Lower middle income": OLIVE, "Low income": AMBER}
+# Colour vision safe steps of the same hue families, validated for all pairs on the paper surface.
+INCOME = {"High income": "#1295B4", "Upper middle income": "#773B84", "Lower middle income": "#707519", "Low income": "#C58227"}
 
 plt.rcParams.update({
-    "font.family": "IBM Plex Sans", "font.size": 10, "text.color": INK, "axes.labelcolor": SLATE,
+    "font.family": SANS, "font.size": 10, "text.color": INK, "axes.labelcolor": SLATE,
     "axes.edgecolor": LINE, "axes.linewidth": 0.8, "xtick.color": SLATE, "ytick.color": SLATE,
     "xtick.major.size": 0, "ytick.major.size": 0, "axes.grid": True, "axes.grid.axis": "y",
     "grid.color": LINE, "grid.linewidth": 0.6, "axes.spines.top": False, "axes.spines.right": False,
@@ -39,8 +82,12 @@ def frame(title: str, subtitle: str, size=(8, 4.6)):
     fig, ax = plt.subplots(figsize=size)
     fig.subplots_adjust(top=0.80, bottom=0.17, left=0.09, right=0.97)
     fig.add_artist(plt.Line2D([0.09, 0.13], [0.955, 0.955], color=INK, linewidth=3, transform=fig.transFigure))
-    fig.text(0.09, 0.905, title, fontsize=14, fontfamily="Fraunces", color=INK, va="center")
-    fig.text(0.09, 0.855, subtitle, fontsize=9.5, color=SLATE, va="center")
+    fig.text(0.09, 0.905, title, fontsize=14, fontfamily=DISPLAY, color=INK, va="center")
+    lines = textwrap.wrap(subtitle, width=int(size[0] * 13.5))
+    for i, line in enumerate(lines[:2]):
+        fig.text(0.09, 0.858 - i * 0.04 * (4.6 / size[1]), line, fontsize=9.5, color=SLATE, va="center")
+    if len(lines) > 1:
+        fig.subplots_adjust(top=0.80 - 0.04 * (4.6 / size[1]))
     fig.text(0.09, 0.03, SYNTHETIC_NOTICE, fontsize=8, color=MUTED, style="italic")
     return fig, ax
 
@@ -230,7 +277,7 @@ def main():
         col = INCOME[c["income_group"]]
         ax.scatter(c["spend"], c["output_score"], s=34, color=col if c["score"] >= 0.999 else "white", edgecolor=col, lw=1.5, zorder=3)
         if c["score"] >= 0.999 or c["iso3"] in ("GBR", "DEU"):
-            ax.text(c["spend"] * 1.08, c["output_score"], c["iso3"], fontsize=7.5, color=SLATE, va="center", fontfamily="IBM Plex Mono")
+            ax.text(c["spend"] * 1.08, c["output_score"], c["iso3"], fontsize=7.5, color=SLATE, va="center", fontfamily=MONO)
     hull = fr["frontier_global"]
     ax.plot([p["x"] for p in hull], [p["y"] for p in hull], color=INK, lw=1.8)
     ax.set_xscale("log"); ax.set_xlabel("Spend per person, USD, log scale"); ax.set_ylabel("Care score")
@@ -254,6 +301,40 @@ def main():
     ax.set_yticks(range(4), [s_[0] for s_ in steps]); ax.invert_yaxis(); ax.grid(axis="x"); ax.grid(axis="y", visible=False)
     ax.set_xlabel("Million bed days a year"); ax.set_xlim(0, w["total_bed_days"] / 1e6 * 1.12)
     save(fig, "m5_uk_waterfall")
+    # M2 context: doctors trained abroad, 2024 levels by country (no causal claim)
+    rec = lp["recruitment"]
+    top = rec["countries"][:10] + [c for c in rec["countries"] if c["iso3"] in ("NGA", "EGY", "IND")]
+    fig, ax = frame("Some of the best staffed systems rely on doctors trained abroad",
+                    f"Share of practising doctors trained abroad, {rec['year']}. Levels only: the share moved {rec['mean_abs_change_2019_2024']:.2f} points on average from 2019 to 2024", size=(8, 5.2))
+    fig.subplots_adjust(left=0.2)
+    ax.barh(range(len(top)), [c["share"] for c in top], color=[INCOME[c["income_group"]] for c in top], height=0.62)
+    ax.set_yticks(range(len(top)), [c["name"] for c in top]); ax.invert_yaxis(); ax.grid(axis="x"); ax.grid(axis="y", visible=False)
+    for k, c in enumerate(top):
+        ax.text(c["share"] + 0.6, k, f"{c['share']:.1f}%", va="center", fontsize=8.5, fontfamily=MONO)
+    for g, col in INCOME.items():
+        ax.barh([], [], color=col, label=g)
+    ax.legend(frameon=False, fontsize=8, loc="lower right"); ax.set_xlabel("Doctors trained abroad, %")
+    save(fig, "m2_recruitment")
+
+    # M6: predicted against actual on the held out year, model and persistence side by side
+    ew = load("early_warning")
+    h = ew["model_card"]["wait"]["holdout_2024"]
+    mc = ew["model_card"]["wait"]
+    fig, axes = plt.subplots(1, 2, figsize=(8, 4.4), sharey=True)
+    fig.subplots_adjust(top=0.78, bottom=0.17, left=0.09, right=0.97, wspace=0.08)
+    fig.add_artist(plt.Line2D([0.09, 0.13], [0.955, 0.955], color=INK, linewidth=3, transform=fig.transFigure))
+    fig.text(0.09, 0.905, "Trained on every earlier year, the model beats the simple rule on 2024", fontsize=14, fontfamily=DISPLAY, color=INK, va="center")
+    fig.text(0.09, 0.855, f"Elective wait in 2024, predicted against actual, 212 regions held out. Average miss: model {mc['mae']['boosted']:.2f} weeks, rule {mc['mae']['persistence']:.2f}", fontsize=9.5, color=SLATE, va="center")
+    fig.text(0.09, 0.03, SYNTHETIC_NOTICE, fontsize=8, color=MUTED, style="italic")
+    lo = min(min(p["actual"], p["model"], p["persistence"]) for p in h) - 0.5
+    hi = max(max(p["actual"], p["model"], p["persistence"]) for p in h) + 0.5
+    for ax, key, name in ((axes[0], "model", "Early warning model"), (axes[1], "persistence", "Next year equals this year")):
+        ax.plot([lo, hi], [lo, hi], color=TEAL, lw=1)
+        ax.scatter([p["actual"] for p in h], [p[key] for p in h], s=9, color=INK, alpha=0.45, lw=0)
+        ax.set_title(name, fontsize=10, color=INK, loc="left"); ax.set_xlim(lo, hi); ax.set_ylim(lo, hi)
+        ax.set_xlabel("Actual 2024, weeks"); ax.grid(axis="x")
+    axes[0].set_ylabel("Predicted, weeks")
+    save(fig, "m6_holdout")
     print(f"Charts written to {CHARTS}")
 
 

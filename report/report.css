@@ -1,0 +1,73 @@
+/* Ward Paper theme for print. Fonts are embedded by build_report.py. */
+:root { --paper: #F6F4EF; --ink: #0E3B43; --slate: #5B6770; --muted: #8A949B; --line: #D9D4CA; --sunken: #EFEDE7;
+        --teal: #1F6F78; --teal50: #EDF3F4; --coral: #D9573B; --coral50: #FCF2EF; --coral700: #A3412C; --amber: #C98321;
+        --amber50: #FBF5ED; --sage: #3A8F6B; --sage50: #EFF6F3; }
+@page { size: A4 portrait; margin: 2.54cm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: 'Allostat Sans', sans-serif; font-size: 9.6pt; line-height: 1.45; color: var(--ink); }
+h1, h2, h3 { font-family: 'Allostat Display', serif; font-weight: 500; color: var(--ink); break-after: avoid; page-break-after: avoid; }
+h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 4pt; }
+h2 { font-size: 13pt; line-height: 1.25; margin: 16pt 0 4pt; }
+h3 { font-family: 'Allostat Sans', sans-serif; font-weight: 600; font-size: 10.5pt; margin: 10pt 0 2pt; }
+p { margin: 0 0 7pt; orphans: 3; widows: 3; }
+.num, td.n, .mono { font-family: 'Allostat Sans', sans-serif; font-variant-numeric: tabular-nums lining-nums; font-feature-settings: 'tnum' 1, 'lnum' 1; }
+a { color: var(--teal); text-decoration: none; }
+.small { font-size: 8.5pt; color: var(--slate); }
+.lede { font-size: 11pt; color: #2E3438; }
+section.chapter { break-before: page; page-break-before: always; }
+.kicker { display: flex; align-items: center; gap: 8pt; font-family: 'Allostat Mono', monospace; font-size: 8pt; color: var(--coral); margin-bottom: 4pt; }
+.kicker svg { width: 20pt; height: 20pt; }
+.rule { border-top: 2pt solid var(--ink); margin: 0 0 10pt; }
+
+/* Cover */
+.cover { height: 24.6cm; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .mark { display: flex; align-items: center; gap: 10pt; font-family: 'Allostat Display', serif; font-size: 22pt; }
+.cover .mark svg { width: 30pt; height: 30pt; }
+.cover h1 { font-size: 40pt; line-height: 1.05; margin: 0; }
+.cover .tag { font-family: 'Allostat Display', serif; font-size: 20pt; color: var(--coral700); margin-top: 10pt; }
+.cover .meta { border-top: 2pt solid var(--ink); padding-top: 10pt; display: grid; grid-template-columns: 1fr 1fr; gap: 10pt 24pt; font-size: 9.5pt; }
+.cover .meta b { display: block; font-weight: 600; }
+.cover .notice { background: var(--amber50); color: #976219; padding: 8pt 10pt; font-size: 9pt; }
+
+/* Findings */
+.findings { list-style: none; padding: 0; margin: 8pt 0; border-top: 1.5pt solid var(--ink); }
+.findings li { display: grid; grid-template-columns: 118pt 1fr; gap: 12pt; border-bottom: 0.75pt solid var(--line); padding: 7pt 0; break-inside: avoid; }
+.findings .big { font-family: 'Allostat Mono', monospace; font-size: 14.5pt; line-height: 1.1; white-space: nowrap; }
+.findings .big small { display: block; font-family: 'Allostat Sans', sans-serif; font-size: 7.5pt; color: var(--slate); margin-top: 3pt; }
+.findings b { font-weight: 600; }
+.reco { background: var(--teal50); color: #17535A; padding: 9pt 12pt; margin: 10pt 0; break-inside: avoid; }
+.reco b { font-family: 'Allostat Display', serif; font-weight: 500; font-size: 14pt; display: block; color: var(--ink); margin-bottom: 2pt; }
+.note { padding: 7pt 10pt; margin: 8pt 0; font-size: 9pt; break-inside: avoid; }
+.note.amber { background: var(--amber50); color: #976219; }
+.note.coral { background: var(--coral50); color: var(--coral700); }
+.note.teal { background: var(--teal50); color: #17535A; }
+.note.paper { background: var(--paper); color: var(--ink); }
+
+/* Figures and tables */
+figure { margin: 8pt 0 10pt; break-inside: avoid; page-break-inside: avoid; }
+figure figcaption, figure .src { text-align: left; }
+figure img { width: 82%; display: block; margin: 0 auto; }
+figure svg.diagram { width: 100%; height: auto; display: block; }
+figcaption { font-size: 8.8pt; margin-top: 4pt; }
+figcaption .fig { font-weight: 600; }
+.src { font-style: italic; font-size: 7.5pt; color: var(--muted); margin-top: 2pt; }
+body { counter-reset: fig tab; }
+figure.counted figcaption .fig::before { counter-increment: fig; content: "Figure " counter(fig) ". "; }
+.tablewrap { margin: 8pt 0 12pt; }
+.tablewrap .cap { font-size: 8.8pt; margin-bottom: 4pt; break-after: avoid; }
+.tablewrap .cap .fig::before { counter-increment: tab; content: "Table " counter(tab) ". "; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 8.2pt; line-height: 1.35; }
+thead { display: table-header-group; }
+th { text-align: left; font-weight: 600; border-bottom: 1.5pt solid var(--ink); padding: 2pt 5pt 2pt 0; vertical-align: bottom; }
+td { border-bottom: 0.5pt solid var(--line); padding: 2.2pt 5pt 2.2pt 0; vertical-align: top; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.chip { display: inline-block; font-size: 7.5pt; padding: 0 4pt; border-radius: 2pt; white-space: nowrap; }
+.chip.sage { background: var(--sage50); color: #2C6B50; } .chip.amber { background: var(--amber50); color: #976219; }
+.chip.coral { background: var(--coral50); color: var(--coral700); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; }
+.keep { break-inside: avoid; page-break-inside: avoid; }
+ul.tight { margin: 2pt 0 8pt; padding-left: 14pt; } ul.tight li { margin-bottom: 2pt; }
+
+td.srccell { font-size: 7.2pt; line-height: 1.3; } td.srccell div { margin-bottom: 2pt; } td.srccell a { word-break: break-all; }

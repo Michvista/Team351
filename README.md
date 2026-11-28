@@ -5,6 +5,7 @@ A health system command centre that measures how much strain each system carried
 **The finding in one breath.** The pandemic left a queue. The queue wore out the workforce. The workforce, not the money and not the beds, decided which health systems recovered. So the cheapest, greenest capacity a board can buy is the staff it already has: **retain before you buy**.
 
 - Live app: https://team351-allostat.vercel.app
+- Written report (PDF, 16 pages): [report/Allostat_Report.pdf](report/Allostat_Report.pdf)
 - Demo video: _add the link after upload_
 - Team 351, 10Alytics Global Data Hackathon 2026, Track 1: Health (Healthcare Capacity, Supplies and Waste, SDG 12)
 
@@ -53,8 +54,11 @@ pipeline/
   export.py               runs everything and writes web/public/data/*.json
   charts.py               report charts
 report/
+  Allostat_Report.pdf     the written analytical report
+  build_report.py         builds the PDF from the JSON exports
+  template.html report.css
   charts/                 PNG charts with the synthetic footer
-  fonts/                  IBM Plex and Fraunces (OFL) for the charts
+  fonts/                  Zodiak, Schibsted Grotesk and Martian Mono for the charts and report
 web/                      the Next.js app
   app/                    one folder per route
   components/             icons, charts, layout and UI parts
@@ -104,6 +108,19 @@ python -m pytest -q tests
 ```
 
 They check the joins, the resilience triangle on a hand made series, DEA on a toy case, the waste arithmetic by hand, and the early warning model: no leakage between training and test years, SHAP values that add up exactly to each forecast, repeatable results, and an honest comparison with "next year equals this year".
+
+## Build the report
+
+The written report is generated from the same JSON the app reads; no number is typed by hand.
+
+```bash
+python -m pipeline.export            # data the report reads
+python -m pipeline.charts            # charts in the app fonts
+playwright install chromium          # once, if Chromium is not installed
+python report/build_report.py        # writes report/Allostat_Report.pdf
+```
+
+`report/template.html` (Jinja2) and `report/report.css` hold the layout; fonts are in `report/fonts` under the SIL Open Font License (Schibsted Grotesk, Martian Mono) and the ITF Free Font License (Zodiak).
 
 ## Run the app locally
 
@@ -166,4 +183,4 @@ An AI coding assistant helped write the pipeline and app code, draft chart and p
 
 ## Licence
 
-Code is released under the MIT licence (see `LICENSE`). The dataset belongs to the 10Alytics Global Hackathon 2026 organisers and is included for reproducibility. Fonts in `report/fonts` are under the SIL Open Font License.
+Code is released under the MIT licence (see `LICENSE`). The dataset belongs to the 10Alytics Global Hackathon 2026 organisers and is included for reproducibility. Fonts in `report/fonts`: Schibsted Grotesk and Martian Mono under the SIL Open Font License, Zodiak under the ITF Free Font License.

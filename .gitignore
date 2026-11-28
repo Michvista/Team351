@@ -2,3 +2,6 @@
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
+report/Allostat_Report.html
+report/pages/
+report/fonts/static/
