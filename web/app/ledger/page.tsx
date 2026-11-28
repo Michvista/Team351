@@ -15,7 +15,7 @@ export default function LedgerPage() {
     <>
       <PageHeader
         eyebrow="Shock Ledger"
-        finding={<>{waitRecovered} of 32 systems have cleared their waiting list shock. None has its emergency department back at its 2019 level.</>}
+        finding={<>{waitRecovered} of 32 systems have recovered from their waiting list shock, with 10% or less of it left. None has its emergency department back at its 2019 level.</>}
         lede={<>Intensive care occupancy returned to its old level by 2023. Elective waits and emergency department times did not: only {share(h.regions_wait_within_5pct_of_2019, 1)} of the 212 regions are back within 5% of their 2019 wait. Select any country for its quarter by quarter record.</>}
       />
       <LedgerView ledger={ledger} shapes={worldShapes()} mapW={MAP_W} mapH={MAP_H} />

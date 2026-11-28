@@ -32,7 +32,7 @@ export function WorldMap({
                 tabIndex={0}
                 role="button"
                 aria-label={label[iso]}
-                className="cursor-pointer outline-none focus-visible:stroke-[#0E3B43] focus-visible:[stroke-width:2]"
+                className="cursor-pointer outline-none transition-[fill] duration-300 ease-out focus-visible:stroke-[#0E3B43] focus-visible:[stroke-width:2] motion-reduce:transition-none"
                 onMouseEnter={() => setHover(iso)}
                 onMouseLeave={() => setHover(null)}
                 onFocus={() => setHover(iso)}

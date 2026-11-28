@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import { EdLine } from '@/components/charts/EdLine'
+import { Replay } from '@/components/charts/Replay'
 import { LoopDiagram } from '@/components/charts/LoopDiagram'
 import { ButtonLink } from '@/components/ui/Button'
-import { ChartFrame, SYNTHETIC_NOTICE } from '@/components/ui/ChartFrame'
+import { SYNTHETIC_NOTICE } from '@/components/ui/ChartFrame'
 import { getData } from '@/lib/data'
 import { corr, num, share } from '@/lib/format'
 import { loopLabels } from '@/lib/loopLabels'
@@ -20,7 +20,7 @@ export default function FrontDoor() {
   const findings = [
     { n: `${num(h.ed_low.value, 1)}%`, href: '/ledger/', head: `Emergency departments were at their worst in ${h.ed_low.quarter}, a year after the acute phase ended.`,
       how: `Share of ED patients seen within 4 hours, mean of 212 regions. It was ${num(h.ed_low.mean_2019, 1)}% in 2019, and ${share(h.regions_ed_recovered)} of regions are back within a point of that.` },
-    { n: share(h.regions_wait_recovered, 1), href: '/ledger/', head: 'of regions have their elective waits back within 5% of 2019.',
+    { n: share(h.regions_wait_recovered, 1), href: '/ledger/', head: 'of the 212 regions have their elective waits back within 5% of 2019.',
       how: `Mean wait went from ${num(h.wait_by_year['2019'], 1)} weeks in 2019 to ${num(h.wait_by_year['2021'], 1)} in 2021, and stood at ${num(h.wait_by_year['2024'], 1)} in 2024.` },
     { n: `r = ${corr(lag.r)}`, href: '/loop/', head: 'A longer queue this year went with more staff burnout the next.',
       how: `Year on year changes in each region, ${lag.n.toLocaleString('en-GB')} pairs. The reverse order is weaker (r = ${corr(loop.lead_lag.find((x) => x.key === 'burnout_to_queue')!.r)}).` },
@@ -58,9 +58,7 @@ export default function FrontDoor() {
         </div>
       </section>
 
-      <ChartFrame title="When were emergency departments under most pressure?" subtitle="Share of ED patients admitted, transferred or discharged within 4 hours, mean of 212 regions, by quarter.">
-        <EdLine data={brief.shock.ed_by_quarter} low={h.ed_low} base2019={h.ed_low.mean_2019} />
-      </ChartFrame>
+      <Replay rows={brief.shock.replay} />
 
       <section className="mt-16" aria-labelledby="findings">
         <h2 id="findings" className="font-display text-h2 text-ink-500">What the data shows</h2>
@@ -83,7 +81,7 @@ export default function FrontDoor() {
           <h2 className="font-display text-h2 text-ink-500">Why most systems stalled</h2>
           <div className="mt-4 space-y-3 text-body text-slate-700">
             <p>Waiting lists grew during the pandemic. In the year after a region&apos;s queue grew, its staff burnout tended to rise, and vacancies rose in step with burnout.</p>
-            <p>Fewer staff meant fewer patients seen, so the queue stayed long. We call this the Loop. Germany, Denmark, Finland and Norway cleared their backlog, and all four kept vacancies within a third of a point of their 2019 level.</p>
+            <p>Fewer staff meant fewer patients seen, so the queue stayed long. We call this the Loop. Germany, Denmark, Finland and Norway cleared 97% or more of their backlog, and all four kept vacancies within a third of a point of their 2019 level.</p>
           </div>
           <Link href="/loop/" className="link mt-4 inline-block text-small font-medium">See the evidence for each link</Link>
         </div>

@@ -9,16 +9,17 @@ import { Term } from '@/components/ui/Term'
 import { getData } from '@/lib/data'
 import { corr } from '@/lib/format'
 import { loopLabels } from '@/lib/loopLabels'
-import { LoopExplorer, VacancyScatter } from './LoopClient'
+import { LoopExplorer } from './LoopClient'
+import { RegionScatter } from '@/components/charts/RegionScatter'
 
 export const metadata: Metadata = { title: 'The Loop', description: 'Queue, burnout, vacancy, capacity: the mechanism that kept systems from recovering.' }
 
 export default function LoopPage() {
   const loop = getData('loop')
-  const brief = getData('brief_answers')
   const ll = Object.fromEntries(loop.lead_lag.map((x) => [x.key, x]))
   const rc = loop.recovery.correlations
   const sample = loop.scatter
+  const income = Object.fromEntries(getData('summary').countries.map((c) => [c.iso3, c.income_group]))
 
   return (
     <>
@@ -41,7 +42,8 @@ export default function LoopPage() {
       </Section>
 
       <Section kicker="Workforce" title="Regions with more empty posts reported more burnout">
-        <VacancyScatter points={sample} fit={brief.workforce.vacancy_burnout_fit} r={loop.within_region.vacancy_burnout_overall} rWithin={loop.within_region.vacancy_burnout} />
+        <RegionScatter points={sample} income={income} />
+        <p className="mt-3 text-small text-slate-700">Across all 1,484 region years r = {corr(loop.within_region.vacancy_burnout_overall)}. Inside each region, removing its own average, r = {corr(loop.within_region.vacancy_burnout)}.</p>
       </Section>
 
       <Section kicker="Order" title="The waiting list tended to move before burnout">

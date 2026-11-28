@@ -1,4 +1,5 @@
 'use client'
+import { motion, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/cn'
 
 export type LoopEdge = 'queue_burnout' | 'burnout_vacancy' | 'vacancy_capacity' | 'capacity_queue'
@@ -24,6 +25,7 @@ export function LoopDiagram({
   labels, selected, onSelect, compact = false,
 }: { labels: Record<LoopEdge, string>; selected?: LoopEdge | LoopNode | null; onSelect?: (k: LoopEdge | LoopNode) => void; compact?: boolean }) {
   const interactive = !!onSelect
+  const reduce = useReducedMotion()
   const act = (k: LoopEdge | LoopNode) => interactive ? {
     role: 'button', tabIndex: 0, onClick: () => onSelect!(k),
     onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect!(k) } },
@@ -31,7 +33,7 @@ export function LoopDiagram({
   } : {}
 
   return (
-    <svg viewBox="-80 0 800 400" className="h-auto w-full" role={interactive ? 'group' : 'img'} aria-label="The Loop: queue grows, staff burn out, posts go empty, capacity shrinks, and the queue grows again">
+    <svg viewBox="-130 0 900 400" className="h-auto w-full" role={interactive ? 'group' : 'img'} aria-label="The Loop: queue grows, staff burn out, posts go empty, capacity shrinks, and the queue grows again">
       <defs>
         <marker id="loop-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill="#D9573B" />
@@ -44,7 +46,11 @@ export function LoopDiagram({
           <g key={k} {...act(k)} aria-label={interactive ? `Evidence for this link: ${labels[k]}` : undefined}>
             <path d={e.d} fill="none" stroke="transparent" strokeWidth={22} />
             <path d={e.d} fill="none" stroke="#D9573B" strokeWidth={on ? 4 : 2.5} markerEnd="url(#loop-arrow)" />
-            <text x={e.lx} y={e.ly} textAnchor={e.anchor} className={cn('font-mono', compact ? 'text-[15px]' : 'text-[14px]')} fill={on ? '#A3412C' : '#0E3B43'} fontWeight={on ? 600 : 500}>
+            {/* Pulses travelling along each arrow show which way the loop turns. */}
+            {/* Same markup on server and client; only whether it moves depends on the reader's setting. */}
+            <motion.path d={e.d} fill="none" stroke="#FFFFFF" strokeOpacity={0.85} strokeWidth={on ? 2 : 1.5} strokeLinecap="round" strokeDasharray="2 22"
+              initial={{ strokeDashoffset: 0 }} animate={reduce ? { strokeDashoffset: 0 } : { strokeDashoffset: -48 }} transition={reduce ? { duration: 0 } : { duration: 1.6, ease: 'linear', repeat: Infinity }} />
+            <text x={e.lx} y={e.ly} textAnchor={e.anchor} className={cn('font-mono', compact ? 'text-[13px]' : 'text-[12px]')} fill={on ? '#A3412C' : '#0E3B43'} fontWeight={on ? 600 : 500}>
               {labels[k]}
             </text>
             <rect className="ring opacity-0" x={e.lx - (e.anchor === 'end' ? 120 : 6)} y={e.ly - 16} width={126} height={22} rx={6} fill="none" stroke="#8BB4B9" strokeWidth={3} />

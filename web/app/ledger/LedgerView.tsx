@@ -1,5 +1,7 @@
 'use client'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { TimeScrubber } from '@/components/motion/TimeScrubber'
+import { useTimeline } from '@/components/motion/useTimeline'
 import { TriangleChart, TriangleLegend } from '@/components/charts/TriangleChart'
 import type { MapShape } from '@/components/charts/WorldMap'
 import { WorldMap } from '@/components/charts/WorldMap'
@@ -34,10 +36,27 @@ export function LedgerView({ ledger, shapes, mapW, mapH }: { ledger: LedgerData;
   const [metric, setMetric] = useState<Metric>('wait')
   const [open, setOpen] = useState<string | null>(null)
   const rows = useMemo(() => [...ledger.countries].sort((a, b) => b[metric].unrecovered - a[metric].unrecovered), [ledger, metric])
-  const fill = Object.fromEntries(ledger.countries.map((c) => [c.iso3, binFill(c[metric].unrecovered)]))
-  const label = Object.fromEntries(ledger.countries.map((c) => [c.iso3, `${c.name}: ${statusLabel(c[metric].status)}, ${share(c[metric].unrecovered)} of the shock still present`]))
+  // Replay: before anyone touches the timeline the map shows 2024 status; after, the chosen quarter.
+  const t = useTimeline(ledger.quarters.length, { stepMs: 360 })
+  const [live, setLive] = useState(false)
+  const at = (c: LedgerCountry) => {
+    const tr = c[metric]
+    if (!live) return tr.unrecovered
+    const v = tr.series[t.index]
+    const gap = (metric === 'ed' ? -1 : 1) * (v - tr.baseline)
+    return tr.depth > 0 ? Math.max(0, gap) / tr.depth : 0
+  }
+  const fill = Object.fromEntries(ledger.countries.map((c) => [c.iso3, binFill(at(c))]))
+  const label = Object.fromEntries(ledger.countries.map((c) => [c.iso3, live
+    ? `${c.name}: ${share(at(c))} of its deepest gap in ${ledger.quarters[t.index]}`
+    : `${c.name}: ${statusLabel(c[metric].status)}, ${share(c[metric].unrecovered)} of the shock still present`]))
   const counts = ORDER.map((s) => ({ s, n: ledger.countries.filter((c) => c[metric].status === s).length }))
-  const country = ledger.countries.find((c) => c.iso3 === open)
+  // Keep the last country while the drawer slides out, so its content does not vanish mid animation.
+  const lastCountry = useRef<LedgerCountry | undefined>(undefined)
+  const found = ledger.countries.find((c) => c.iso3 === open)
+  if (found) lastCountry.current = found
+  const country = found
+  const shown = found ?? lastCountry.current
 
   return (
     <div className="space-y-8">
@@ -58,9 +77,14 @@ export function LedgerView({ ledger, shapes, mapW, mapH }: { ledger: LedgerData;
           </div>
         }
       >
+        <div className="mb-4 max-w-xl">
+          <TimeScrubber labels={ledger.quarters} index={live ? t.index : ledger.quarters.length - 1} playing={t.playing}
+            label={live ? 'Replaying the shock' : 'Press play to watch the shock spread and recede'}
+            onToggle={() => { setLive(true); t.toggle() }} onSeek={(i) => { setLive(true); t.seek(i) }} />
+        </div>
         <WorldMap shapes={shapes} fill={fill} label={label} onSelect={setOpen} selected={open} width={mapW} height={mapH} />
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-foot text-slate-500">
-          <span className="font-semibold text-ink-500">Shock still present in 2024</span>
+          <span className="font-semibold text-ink-500">{live ? `Share of each country's deepest gap, ${ledger.quarters[t.index]}` : 'Shock still present in 2024'}</span>
           {BINS.map((b) => (
             <span key={b.label} className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-[3px]" style={{ background: b.fill }} aria-hidden />{b.label} <span className="text-muted">({b.status})</span></span>
           ))}
@@ -103,8 +127,8 @@ export function LedgerView({ ledger, shapes, mapW, mapH }: { ledger: LedgerData;
         </div>
       </div>
 
-      <Drawer open={!!country} onClose={() => setOpen(null)} title={country?.name ?? ''}>
-        {country ? <CountryLedger c={country} quarters={ledger.quarters} metric={metric} /> : null}
+      <Drawer open={!!country} onClose={() => setOpen(null)} title={shown?.name ?? ''}>
+        {shown ? <CountryLedger c={shown} quarters={ledger.quarters} metric={metric} /> : null}
       </Drawer>
     </div>
   )

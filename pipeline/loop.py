@@ -109,6 +109,6 @@ def build(d: Data) -> dict:
                    "coefficients": coef_table(fe_ed), "stability": stability(y, "ed_4hr_pct")},
         },
         "recovery": recovery_drivers(d),
-        "scatter": [{"v": round(float(a), 1), "b": round(float(b), 1), "y": int(c), "c": i}
-                    for a, b, c, i in y[["vacancy_rate_pct", "burnout_index", "year", "iso3"]].itertuples(index=False)],
+        "scatter": [{"v": round(float(a), 1), "b": round(float(b), 1), "y": int(c), "c": i, "r": code}
+                    for a, b, c, i, code in y[["vacancy_rate_pct", "burnout_index", "year", "iso3", "system_code"]].itertuples(index=False)],
     }

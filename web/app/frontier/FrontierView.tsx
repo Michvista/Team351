@@ -1,8 +1,7 @@
 'use client'
 import { useMemo, useState } from 'react'
-import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts'
-import { INCOME_COLOR, INCOME_ORDER, axis, grid } from '@/components/charts/theme'
-import { TipBox } from '@/components/charts/Tip'
+import { INCOME_COLOR, INCOME_ORDER } from '@/components/charts/theme'
+import { FrontierPlot } from '@/components/charts/FrontierPlot'
 import { ChartFrame } from '@/components/ui/ChartFrame'
 import { Formula } from '@/components/ui/Formula'
 import { Segmented } from '@/components/ui/Segmented'
@@ -54,37 +53,8 @@ export function FrontierView({ f }: { f: FrontierData }) {
           </div>
         }
       >
-        <div className="h-[380px] w-full">
-          <ResponsiveContainer>
-            <ComposedChart margin={{ top: 8, right: 16, bottom: 16, left: -4 }}>
-              <CartesianGrid {...grid} />
-              <XAxis type="number" dataKey="x" scale="log" domain={[20, 16000]} ticks={[30, 100, 300, 1000, 3000, 10000]} {...axis} allowDuplicatedCategory={false}
-                tickFormatter={(v: number) => num(v)} label={{ value: 'Spend per person, USD (log scale)', position: 'insideBottom', offset: -10, fill: '#5B6770', fontSize: 12 }} />
-              <YAxis type="number" dataKey="y" domain={[0.6, 1]} ticks={[0.6, 0.7, 0.8, 0.9, 1]} {...axis} width={60} tickFormatter={(v: number) => num(v, 2)}
-                label={{ value: 'Care score', angle: -90, position: 'insideLeft', offset: 4, fill: '#5B6770', fontSize: 12 }} />
-              {lines.map((l) => <Line key={l.g} data={l.pts} dataKey="y" stroke={l.color} strokeWidth={2} dot={false} isAnimationActive={false} legendType="none" />)}
-              {INCOME_ORDER.filter((g) => groups.includes(g)).map((g) => (
-                <Scatter key={g} isAnimationActive={false} fill={INCOME_COLOR[g]}
-                  data={shown.filter((c) => c.income_group === g).map((c) => ({ x: c.spend, y: c.output_score, c }))}
-                  shape={(p: { cx?: number; cy?: number; fill?: string; payload?: { c: { iso3: string; score: number; score_within: number } } }) => {
-                    const s = p.payload ? (mode === 'global' ? p.payload.c.score : p.payload.c.score_within) : 0
-                    return (
-                      <g>
-                        <circle cx={p.cx} cy={p.cy} r={5.5} fill={s >= 0.999 ? p.fill : '#FFFFFF'} stroke={p.fill} strokeWidth={2} />
-                        {s >= 0.999 || ['GBR', 'DEU'].includes(p.payload?.c.iso3 ?? '') ? <text x={(p.cx ?? 0) + 8} y={(p.cy ?? 0) + 4} fontSize={11} fill="#5B6770" fontFamily="var(--font-mono)">{p.payload?.c.iso3}</text> : null}
-                      </g>
-                    )
-                  }} />
-              ))}
-              <Tooltip cursor={false} content={({ active, payload }) => {
-                const c = (payload?.[0]?.payload as { c?: FrontierData['countries'][number] } | undefined)?.c
-                if (!active || !c) return null
-                return <TipBox title={c.name} rows={[{ label: 'Efficiency', value: num(scoreOf(c), 2) }, { label: 'Spend', value: `${num(c.spend)} USD` }, { label: 'Care score', value: num(c.output_score, 3) }]} />
-              }} />
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
-        <p className="mt-2 text-foot text-slate-500">Filled dots score 1 and sit on the frontier. Hollow dots could match their results with fewer inputs. Hover any dot for its name. {mode === 'within' ? 'Each line is one income group’s frontier' : 'The line is the frontier across all 32 systems'} on spend alone; the scores also count doctors, nurses and beds, so a system can score 1 below the line.</p>
+        <FrontierPlot countries={f.countries} lines={lines} mode={mode} groups={groups} />
+        <p className="mt-2 text-foot text-slate-500">Filled dots score 1 and sit on the frontier. Hollow dots could match their results with fewer inputs. Point at or tap any dot to see who it is benchmarked against. {mode === 'within' ? 'Each line is one income group’s frontier' : 'The line is the frontier across all 32 systems'} on spend alone; the scores also count doctors, nurses and beds, so a system can score 1 below the line.</p>
       </ChartFrame>
 
       <div className="border-t-2 border-ink-500">

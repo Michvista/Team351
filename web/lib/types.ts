@@ -31,7 +31,7 @@ export interface LoopData {
   lead_lag: { key: string; label: string; r: number; n: number }[]
   models: { wait: LoopModel; ed: LoopModel }
   recovery: { correlations: { key: string; label: string; r: number }[]; points: ({ iso3: Iso3; share: number } & Record<string, number | string>)[] }
-  scatter: { v: number; b: number; y: number; c: Iso3 }[]
+  scatter: { v: number; b: number; y: number; c: Iso3; r: string }[]
 }
 
 export type ComponentKey = 'wait' | 'ed' | 'icu' | 'burnout' | 'vacancy'
@@ -118,6 +118,7 @@ export interface BriefData {
     ed_worst_quarter_by_phase: Record<string, number>
     resp_by_quarter: { q: string; phase: string; v: number }[]
     resp_by_phase: Record<string, number>; resp_baseline: number; resp_peak: { quarter: string; value: number }; resp_returned: string | null
+    replay: { q: string; phase: string; icu: number; ed: number; wait: number; ed_worse: number; wait_worse: number }[]
   }
   backlog: {
     wait_by_year: { x: number; y: number }[]; change_2019_2021: { iso3: Iso3; change: number }[]

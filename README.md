@@ -73,6 +73,13 @@ data/raw/*.csv  ->  pipeline (pandas, statsmodels, scipy, scikit-learn, shap)  -
                                                                               ->  validation_log.md
 ```
 
+## Interface
+
+- **Everything moves with the data, and only with the data.** The front page replays the pandemic quarter by quarter across three linked charts; the Shock Ledger map replays the shock spreading and receding; 212 regions travel year by year on the vacancy and burnout chart; the Load Index races through 2018 to 2024 with rows swapping places; the frontier draws each system's benchmark links; the simulator and waste ledger tween as you drag. Drag any chart or track to scrub time. Built with Framer Motion, with every animation off when the reader asks for reduced motion.
+- **Type:** Zodiak (Indian Type Foundry, via Fontshare, free for commercial use) for headlines, Schibsted Grotesk for text, Martian Mono for figures.
+- **Icons:** custom glyphs for everything specific to Allostat (pulse, ledger, loop, load, frontier, bed, footprint, the four recovery statuses), with Iconoir for generic interface icons, both at a 1.6px stroke.
+- **Colour:** the Ward Paper palette. The income group and Load Index colours were re-stepped within the same hue families until they passed a colour vision deficiency check (adjacent and all pairs, light surface).
+
 ## Run the analysis
 
 Python 3.11 or newer (tested on 3.13).

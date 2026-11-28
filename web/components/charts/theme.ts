@@ -8,8 +8,10 @@ export const C = {
 
 /** Income groups, always in this order (Teal, Plum, Olive, Amber). */
 export const INCOME_ORDER = ['High income', 'Upper middle income', 'Lower middle income', 'Low income'] as const
+// Re-stepped within the same hue families so every pair passes the dataviz validator for
+// colour vision deficiency (all pairs, light surface): teal, plum, olive, amber, in that order.
 export const INCOME_COLOR: Record<string, string> = {
-  'High income': C.teal, 'Upper middle income': C.plum, 'Lower middle income': C.olive, 'Low income': C.amber,
+  'High income': '#1295B4', 'Upper middle income': '#773B84', 'Lower middle income': '#707519', 'Low income': '#C58227',
 }
 
 export const STATUS_FILL: Record<string, string> = { recovered: C.sage, recovering: C.amber, stalled: C.coral, worse: C.coral900 }

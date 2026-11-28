@@ -1,4 +1,5 @@
 'use client'
+import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -96,18 +97,20 @@ export function TopBar({ countries }: { countries: Country[] }) {
         </Link>
         <nav aria-label="Pages" className="hidden flex-1 items-center justify-center lg:flex">
           <ul className="flex items-center gap-1">
-            {NAV.map(({ href, label }) => {
+            {NAV.map(({ href, label, Icon }) => {
               const on = path?.startsWith(href.replace(/\/$/, ''))
               return (
-                <li key={href}>
+                <li key={href} className="relative">
                   <Link
                     href={href}
                     aria-current={on ? 'page' : undefined}
-                    className={cn('flex h-bar items-center border-b-2 px-2.5 text-small transition-colors xl:px-3',
-                      on ? 'border-ink-500 font-medium text-ink-500' : 'border-transparent text-slate-700 hover:text-ink-500')}
+                    className={cn('group flex h-bar items-center gap-1.5 px-2.5 text-small transition-colors xl:px-3',
+                      on ? 'font-medium text-ink-500' : 'text-slate-700 hover:text-ink-500')}
                   >
+                    <Icon size={17} className={cn('transition-colors', on ? 'text-coral-500' : 'text-slate-300 group-hover:text-teal-500')} />
                     {label}
                   </Link>
+                  {on ? <motion.span layoutId="nav-underline" className="absolute inset-x-2 bottom-0 h-0.5 bg-ink-500" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
                 </li>
               )
             })}
@@ -129,9 +132,10 @@ export function TopBar({ countries }: { countries: Country[] }) {
         <div id="mobile-menu" ref={sheet} className="border-t border-line bg-paper px-4 pb-6 pt-4 lg:hidden">
           <CountrySearch countries={countries} onGo={() => setMenu(false)} />
           <ul className="mt-4 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-            {NAV.map(({ href, long }) => (
+            {NAV.map(({ href, long, Icon }) => (
               <li key={href}>
-                <Link href={href} className="flex h-11 items-center border-b border-line px-1 text-body text-ink-500 hover:text-teal-500">
+                <Link href={href} className="flex h-12 items-center gap-3 border-b border-line px-1 text-body text-ink-500 hover:text-teal-500">
+                  <Icon size={20} className="text-teal-500" />
                   {long}
                 </Link>
               </li>

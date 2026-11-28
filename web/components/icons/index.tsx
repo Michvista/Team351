@@ -1,10 +1,16 @@
 import type { SVGProps } from 'react'
 
 /*
- * Allostat icon set. Drawn on a 24 by 24 grid with 2px padding,
- * 2px stroke, round caps and joins, no fills inside the glyph.
- * Inline icons inherit currentColor so they take Ink or Teal from the text.
+ * Allostat icon set. Custom glyphs for everything specific to Allostat (pulse, ledger, loop,
+ * load, frontier, bed, footprint, people, brief, method, the four recovery statuses), drawn on a
+ * 24 by 24 grid with round caps and joins. Generic interface glyphs (search, close, menu,
+ * download, external link, info, warning, arrow, play, pause) come from Iconoir, whose 1.5px
+ * stroke the custom set matches so the two read as one family.
  */
+import {
+  ArrowRight as IoArrow, Download as IoDownload, InfoCircle as IoInfo, Menu as IoMenu,
+  OpenNewWindow as IoExternal, Search as IoSearch, WarningTriangle as IoWarning, Xmark as IoClose,
+} from 'iconoir-react'
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number; title?: string }
 
@@ -16,7 +22,7 @@ function Icon({ size = 20, title, children, ...rest }: IconProps & { children: R
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden={title ? undefined : true}
@@ -149,31 +155,8 @@ export const FlaskIcon = make(
   </>,
 )
 
-export const SearchIcon = make(
-  'SearchIcon',
-  <>
-    <circle cx="10.5" cy="10.5" r="6.5" />
-    <path d="M15.5 15.5L21 21" />
-  </>,
-)
 
-export const InfoIcon = make(
-  'InfoIcon',
-  <>
-    <circle cx="12" cy="12" r="9.5" />
-    <path d="M12 11v6" />
-    <path d="M12 7.5h.01" />
-  </>,
-)
 
-export const RiskIcon = make(
-  'RiskIcon',
-  <>
-    <path d="M10.3 3.9L2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
-    <path d="M12 9.5v4" />
-    <path d="M12 17h.01" />
-  </>,
-)
 
 export const RecoveredIcon = make(
   'RecoveredIcon',
@@ -207,48 +190,10 @@ export const WorseIcon = make(
   </>,
 )
 
-export const DownloadIcon = make(
-  'DownloadIcon',
-  <>
-    <path d="M12 3v12" />
-    <path d="M7 10l5 5 5-5" />
-    <path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17" />
-  </>,
-)
 
-export const ExternalIcon = make(
-  'ExternalIcon',
-  <>
-    <path d="M14 3h7v7" />
-    <path d="M21 3l-9 9" />
-    <path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
-  </>,
-)
 
-export const CloseIcon = make(
-  'CloseIcon',
-  <>
-    <path d="M6 6l12 12" />
-    <path d="M18 6L6 18" />
-  </>,
-)
 
-export const ArrowIcon = make(
-  'ArrowIcon',
-  <>
-    <path d="M4 12h16" />
-    <path d="M14 6l6 6-6 6" />
-  </>,
-)
 
-export const MenuIcon = make(
-  'MenuIcon',
-  <>
-    <path d="M3 7h18" />
-    <path d="M3 12h18" />
-    <path d="M3 17h18" />
-  </>,
-)
 
 /** Badge form: rounded square (22% radius), flat meaning colour, white glyph. */
 export function Badge({
@@ -279,3 +224,18 @@ export function Badge({
     </span>
   )
 }
+
+/** Iconoir glyphs behind the same props as the custom set (size, className, title). */
+const io = (C: React.ComponentType<SVGProps<SVGSVGElement>>, name: string) => {
+  const W = ({ size = 20, title, strokeWidth: _sw, ...rest }: IconProps) => <C width={size} height={size} strokeWidth={1.6} aria-hidden={title ? undefined : true} {...rest} />
+  W.displayName = name
+  return W
+}
+export const SearchIcon = io(IoSearch, 'SearchIcon')
+export const InfoIcon = io(IoInfo, 'InfoIcon')
+export const RiskIcon = io(IoWarning, 'RiskIcon')
+export const DownloadIcon = io(IoDownload, 'DownloadIcon')
+export const ExternalIcon = io(IoExternal, 'ExternalIcon')
+export const CloseIcon = io(IoClose, 'CloseIcon')
+export const ArrowIcon = io(IoArrow, 'ArrowIcon')
+export const MenuIcon = io(IoMenu, 'MenuIcon')

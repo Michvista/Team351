@@ -1,13 +1,20 @@
 import type { Metadata, Viewport } from 'next'
-import { Fraunces, IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
+import { Martian_Mono, Schibsted_Grotesk } from 'next/font/google'
+import localFont from 'next/font/local'
+import { MotionProvider } from '@/components/motion/MotionProvider'
 import { Footer } from '@/components/layout/Footer'
 import { TopBar } from '@/components/layout/TopBar'
 import { getData } from '@/lib/data'
 import './globals.css'
 
-const display = Fraunces({ subsets: ['latin'], weight: ['500', '600'], variable: '--font-display', display: 'swap' })
-const sans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], style: ['normal', 'italic'], variable: '--font-sans', display: 'swap' })
-const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' })
+// Zodiak (Indian Type Foundry, Fontshare, free for commercial use) for headlines,
+// Schibsted Grotesk for text, Martian Mono for every figure the reader watches change.
+const display = localFont({
+  src: [{ path: './fonts/Zodiak-Variable.woff2', weight: '100 900', style: 'normal' }],
+  variable: '--font-display', display: 'swap', fallback: ['Georgia', 'serif'],
+})
+const sans = Schibsted_Grotesk({ subsets: ['latin'], weight: ['400', '500', '600'], style: ['normal', 'italic'], variable: '--font-sans', display: 'swap' })
+const mono = Martian_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' })
 
 // Accept the address with or without a scheme (Vercel settings often hold just the host).
 const RAW_SITE = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://team351-allostat.vercel.app'
@@ -29,9 +36,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-GB" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body className="min-h-screen">
-        <TopBar countries={countries} />
-        <main id="main" className="mx-auto max-w-page px-4 sm:px-6">{children}</main>
-        <Footer />
+        <MotionProvider>
+          <TopBar countries={countries} />
+          <main id="main" className="mx-auto max-w-page px-4 sm:px-6">{children}</main>
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   )

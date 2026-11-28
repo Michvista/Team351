@@ -1,12 +1,8 @@
 'use client'
-import { useMemo, useState } from 'react'
-import { CartesianGrid, Line, ComposedChart, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts'
+import { useState } from 'react'
 import { LoopDiagram, type LoopEdge, type LoopNode } from '@/components/charts/LoopDiagram'
-import { TipBox } from '@/components/charts/Tip'
-import { axis, grid } from '@/components/charts/theme'
-import { ChartFrame, SYNTHETIC_NOTICE } from '@/components/ui/ChartFrame'
+import { SYNTHETIC_NOTICE } from '@/components/ui/ChartFrame'
 import { Formula } from '@/components/ui/Formula'
-import { Segmented } from '@/components/ui/Segmented'
 import { corr, num } from '@/lib/format'
 import type { LoopData } from '@/lib/types'
 
@@ -55,52 +51,5 @@ export function LoopExplorer({ loop, labels }: { loop: LoopData; labels: Record<
         <div className="mt-auto pt-6"><Formula label="Method"><p>{ev.method}</p><p>Associations in simulated data, not proof of cause.</p></Formula></div>
       </aside>
     </div>
-  )
-}
-
-const YEARS = [2018, 2019, 2020, 2021, 2022, 2023, 2024]
-// Ink ramp, light to dark, one step per survey year.
-const YEAR_FILL = ['#B2C0C3', '#9DB0B4', '#82999D', '#5A7B80', '#2F5C63', '#0E3B43', '#071E22']
-
-export function VacancyScatter({ points, fit, r, rWithin }: { points: LoopData['scatter']; fit: { slope: number; intercept: number }; r: number; rWithin: number }) {
-  const [year, setYear] = useState<string>('all')
-  const xs = points.map((p) => p.v)
-  const x0 = Math.min(...xs), x1 = Math.max(...xs)
-  const line = [{ v: x0, fit: fit.intercept + fit.slope * x0 }, { v: x1, fit: fit.intercept + fit.slope * x1 }]
-  const groups = useMemo(() => YEARS.map((y) => ({ y, pts: points.filter((p) => p.y === y) })), [points])
-  return (
-    <ChartFrame
-      title="When posts sit empty, is burnout higher?"
-      subtitle="Vacancy rate against burnout index, every region and survey year, 2018 to 2024 (1,484 points)."
-      actions={<Segmented label="Year" value={year} onChange={setYear} options={[{ value: 'all', label: 'All' }, ...['2019', '2022', '2024'].map((y) => ({ value: y, label: y }))]} />}
-      note={
-        <div className="space-y-3">
-          <p className="text-small text-slate-700">Across all points r = <span className="font-mono">{corr(r)}</span>. Inside each region, removing its own average, r = <span className="font-mono">{corr(rWithin)}</span>. The line is the least squares fit: burnout rises {num(fit.slope, 2)} points for each extra point of vacancy.</p>
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-foot text-slate-500">{YEARS.map((y, i) => <li key={y} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: YEAR_FILL[i] }} />{y}</li>)}</ul>
-        </div>
-      }
-    >
-      <div className="h-[340px] w-full">
-        <ResponsiveContainer>
-          <ComposedChart margin={{ top: 8, right: 12, bottom: 16, left: -4 }}>
-            <CartesianGrid {...grid} />
-            <XAxis type="number" dataKey="v" {...axis} domain={['dataMin', 'dataMax']} tickFormatter={(v: number) => `${num(v)}%`} label={{ value: 'Vacancy rate, %', position: 'insideBottom', offset: -10, fill: '#5B6770', fontSize: 12 }} />
-            <YAxis type="number" dataKey="b" {...axis} width={44} domain={['dataMin - 2', 'dataMax + 2']} tickFormatter={(v: number) => num(v)} label={{ value: 'Burnout', angle: -90, position: 'insideLeft', offset: 14, fill: '#5B6770', fontSize: 12 }} />
-            {groups.map((g, i) => (
-              <Scatter key={g.y} data={g.pts} isAnimationActive={false}
-                fill={year === 'all' || String(g.y) === year ? YEAR_FILL[i] : '#E5E7E8'}
-                fillOpacity={year === 'all' ? 0.7 : String(g.y) === year ? 0.95 : 0.6}
-                shape={(p: { cx?: number; cy?: number; fill?: string; fillOpacity?: number }) => <circle cx={p.cx} cy={p.cy} r={2.6} fill={p.fill} fillOpacity={p.fillOpacity} />} />
-            ))}
-            <Line data={line} dataKey="fit" stroke="#D9573B" strokeWidth={2.5} dot={false} isAnimationActive={false} legendType="none" />
-            <Tooltip cursor={false} content={({ active, payload }) => {
-              const p = payload?.[0]?.payload as { v: number; b: number; y: number; c: string } | undefined
-              if (!active || !p || p.c === undefined) return null
-              return <TipBox title={`${p.c}, ${p.y}`} rows={[{ label: 'Vacancy', value: `${num(p.v, 1)}%` }, { label: 'Burnout', value: num(p.b, 1) }]} />
-            }} />
-          </ComposedChart>
-        </ResponsiveContainer>
-      </div>
-    </ChartFrame>
   )
 }

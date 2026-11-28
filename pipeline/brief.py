@@ -39,6 +39,12 @@ def build(d: Data) -> dict:
     worst_by_phase = worst.pandemic_phase.value_counts().to_dict()
 
     resp_q = by_q["respiratory_illness_pct"].mean()
+    # Quarterly means for the replay on the front page, plus how many regions sat worse than their own baseline.
+    replay = by_q[["icu_occupancy_pct", "ed_4hr_pct", "elective_wait_weeks"]].mean()
+    qb = q.merge(d.baselines[["system_id", "ed_4hr_pct", "elective_wait_weeks"]], on="system_id", suffixes=("", "_base"))
+    qb["ed_worse"] = qb.ed_4hr_pct < qb.ed_4hr_pct_base - 1
+    qb["wait_worse"] = qb.elective_wait_weeks > qb.elective_wait_weeks_base * 1.05
+    worse_q = qb.groupby("date_id")[["ed_worse", "wait_worse"]].sum()
     resp_base = q[q.year.isin([2018, 2019])].respiratory_illness_pct.mean()
     resp_peak = resp_q.loc[resp_q.respiratory_illness_pct.idxmax()]
     after_peak = resp_q[(resp_q.date_id > resp_peak.date_id) & ((resp_q.respiratory_illness_pct - resp_base).abs() <= 0.1)]
@@ -93,6 +99,10 @@ def build(d: Data) -> dict:
             "resp_baseline": round(float(resp_base), 2),
             "resp_peak": {"quarter": resp_peak.year_quarter, "value": round(float(resp_peak.respiratory_illness_pct), 2)},
             "resp_returned": resp_return,
+            "replay": [{"q": r_.year_quarter, "phase": r_.pandemic_phase, "icu": round(float(r_.icu_occupancy_pct), 2),
+                        "ed": round(float(r_.ed_4hr_pct), 2), "wait": round(float(r_.elective_wait_weeks), 2),
+                        "ed_worse": int(worse_q.loc[r_.date_id, "ed_worse"]), "wait_worse": int(worse_q.loc[r_.date_id, "wait_worse"])}
+                       for r_ in replay.itertuples()],
         },
         "backlog": {
             "wait_by_year": series(wait_year),

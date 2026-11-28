@@ -1,5 +1,7 @@
 'use client'
+import { motion } from 'framer-motion'
 import { useState } from 'react'
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
 import { Callout } from '@/components/ui/Callout'
 import { Formula } from '@/components/ui/Formula'
 import { Slider } from '@/components/ui/Slider'
@@ -53,12 +55,12 @@ export function Simulator({ sim }: { sim: SimulatorData }) {
           </header>
           <div className="mt-5 grid gap-6 rounded-card border border-line bg-surface p-4 sm:grid-cols-2">
             <Slider label="Refill vacant posts" value={vacancyCut} min={0} max={Math.max(1, Math.floor(c.vacancy))} step={0.5} onChange={setVacancyCut}
-              format={(v) => `${num(v, 1)} pts`} hint={`Vacancy rate from ${num(c.vacancy, 1)}% to ${num(c.vacancy - vacancyCut, 1)}%`} />
+              format={(v) => `${num(v, 1)} points`} hint={`Percentage points off the vacancy rate: ${num(c.vacancy, 1)}% to ${num(c.vacancy - vacancyCut, 1)}%`} />
             <Slider label="Add nurses" value={nurses} min={0} max={3} step={0.1} onChange={setNurses}
               format={(v) => `+${num(v, 1)}`} hint="Per 1,000 people" />
           </div>
-          <Outcome label="Elective wait" now={c.wait} r={retainWait} unit="weeks" betterDown />
-          <Outcome label="ED within 4 hours" now={c.ed} r={retainEd} unit="points" />
+          <Outcome label="Elective wait" now={c.wait} r={retainWait} unit="weeks" betterDown scale={[0, Math.max(20, c.wait * 1.4)]} />
+          <Outcome label="ED within 4 hours" now={c.ed} r={retainEd} unit="points" scale={[40, 100]} />
           <Fact label="Patient weeks of waiting given back a year" value={big(patientWeeks(c, retainWait.mid))} />
           <Fact label="New material footprint" value="None" note="Retained staff need no new beds, equipment or building." />
           <div className="mt-5"><Formula label="How this is calculated">
@@ -78,9 +80,10 @@ export function Simulator({ sim }: { sim: SimulatorData }) {
               format={(v) => `+${num(v, 1)}`} hint={`Per 1,000 people: ${big(beds * c.population_thousands)} new beds`} />
           </div>
           {gate.wait_benefit
-            ? <Outcome label="Elective wait" now={c.wait} r={buyWait} unit="weeks" betterDown />
+            ? <Outcome label="Elective wait" now={c.wait} r={buyWait} unit="weeks" betterDown scale={[0, Math.max(20, c.wait * 1.4)]} />
             : <NoBenefit label="Elective wait" />}
-          <Outcome label="ED within 4 hours" now={c.ed} r={buyEd} unit="points" />
+          <Outcome label="ED within 4 hours" now={c.ed} r={buyEd} unit="points" scale={[40, 100]} />
+          <p className="mt-2 text-foot text-slate-500">In this data, extra beds are associated with better ED times but not with shorter waits.</p>
           <Fact label="Patient weeks of waiting given back a year" value={gate.wait_benefit ? big(patientWeeks(c, buyWait.mid)) : 'None measurable'} />
           <div className="mt-5 border-t border-line pt-5">
             <p className="text-small font-medium text-ink-500">New footprint a year at {num(sim.occupancy * 100)}% occupancy</p>
@@ -108,21 +111,32 @@ export function Simulator({ sim }: { sim: SimulatorData }) {
   )
 }
 
-function Outcome({ label, now, r, unit, betterDown = false }: { label: string; now: number; r: Range; unit: string; betterDown?: boolean }) {
+function Outcome({ label, now, r, unit, betterDown = false, scale }: { label: string; now: number; r: Range; unit: string; betterDown?: boolean; scale: [number, number] }) {
   const good = betterDown ? r.mid < 0 : r.mid > 0
   const zero = r.mid === 0
   const u = unit === 'weeks' ? ' wk' : unit === 'points' ? '%' : ''
+  const pos = (v: number) => `${Math.max(0, Math.min(100, ((v - scale[0]) / (scale[1] - scale[0])) * 100))}%`
+  const spring = { type: 'spring' as const, stiffness: 200, damping: 28 }
   return (
     <div className="mt-5 border-t border-line pt-5">
       <p className="text-small text-slate-500">{label}</p>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
-        <span className="font-mono text-kpi tnum text-ink-500">{num(now + r.mid, 1)}<span className="text-h3 text-slate-500">{u}</span></span>
+        <span className="font-mono text-kpi tnum text-ink-500"><AnimatedNumber value={now + r.mid} format={(v) => num(v, 1)} /><span className="text-h3 text-slate-500">{u}</span></span>
         <span className={`font-mono text-small tnum ${zero ? 'text-slate-500' : good ? 'text-sage-700' : 'text-coral-700'}`}>
-          {zero ? 'no change' : `${signed(r.mid, 2)} ${unit}`}
+          {zero ? 'no change' : <><AnimatedNumber value={r.mid} format={(v) => signed(v, 2)} /> {unit}</>}
         </span>
       </div>
+      {/* Track: today's value as a tick, the projection as a dot, the likely range as a band. */}
+      <div className="relative mt-4 h-6" aria-hidden>
+        <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-sunken" />
+        <motion.div className="absolute top-1/2 h-2.5 -translate-y-1/2 rounded-full" style={{ background: 'rgba(14,59,67,0.16)' }} initial={false}
+          animate={{ left: pos(now + r.lo), width: `calc(${pos(now + r.hi)} - ${pos(now + r.lo)})` }} transition={spring} />
+        <div className="absolute top-0 h-6 w-0.5 bg-slate-500" style={{ left: pos(now) }} />
+        <motion.div className={`absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white ${zero ? 'bg-slate-500' : good ? 'bg-sage-500' : 'bg-coral-500'}`}
+          initial={false} animate={{ left: pos(now + r.mid) }} transition={spring} />
+      </div>
       <p className="mt-1 text-foot text-slate-500">
-        From {num(now, 1)}{u}. {zero ? 'Move a slider to see a range.' : <>Likely range {signed(r.lo, 2)} to {signed(r.hi, 2)} {unit}.</>}
+        Line: today, {num(now, 1)}{u}. {zero ? 'Move a slider to see a projection and its likely range.' : <>Dot: projection. Band: likely range {signed(r.lo, 2)} to {signed(r.hi, 2)} {unit}.</>}
       </p>
     </div>
   )

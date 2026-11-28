@@ -1,5 +1,7 @@
 'use client'
+import { motion } from 'framer-motion'
 import { useState } from 'react'
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
 import { Callout } from '@/components/ui/Callout'
 import { ChartFrame, SYNTHETIC_NOTICE } from '@/components/ui/ChartFrame'
 import { Formula } from '@/components/ui/Formula'
@@ -59,9 +61,10 @@ export function WasteView({ w }: { w: WasteData }) {
             <li key={s.label} className="grid gap-1 sm:grid-cols-[220px_1fr_120px] sm:items-center sm:gap-4">
               <span className="text-small text-ink-500">{s.label}</span>
               <span className="relative block h-6 rounded-[4px] bg-sunken" aria-hidden>
-                <span className="absolute inset-y-0 rounded-[4px]" style={{ left: `${(s.offset / v.totalBedDays) * 100}%`, width: `${Math.max(0.4, (s.value / v.totalBedDays) * 100)}%`, background: s.color }} />
+                <motion.span className="absolute inset-y-0 rounded-[4px]" style={{ background: s.color }} initial={false}
+                  animate={{ left: `${(s.offset / v.totalBedDays) * 100}%`, width: `${Math.max(0.4, (s.value / v.totalBedDays) * 100)}%` }} transition={{ type: 'spring', stiffness: 180, damping: 26 }} />
               </span>
-              <span className="font-mono text-small tnum sm:text-right">{big(s.value)}</span>
+              <AnimatedNumber value={s.value} format={big} className="font-mono text-small tnum sm:text-right" />
             </li>
           ))}
         </ul>
@@ -70,11 +73,11 @@ export function WasteView({ w }: { w: WasteData }) {
 
       <section className="grid gap-x-10 gap-y-4 border-y border-line py-5 sm:grid-cols-2">
         <p className="text-body text-slate-700">
-          <span className="block font-mono text-[28px] leading-tight tnum text-ink-500">{big(v.bedsFreed)}</span>
+          <AnimatedNumber value={v.bedsFreed} format={big} className="block font-mono text-[28px] leading-tight tnum text-ink-500" />
           beds&apos; worth of capacity, without buying one. <Term tech="Bed day" explain="One bed used for one day.">Bed days</Term> &divide; (365 &times; {num(occ * 100)}% occupancy).
         </p>
         <p className="text-body text-slate-700">
-          <span className="block font-mono text-[28px] leading-tight tnum text-ink-500">{big(v.patients)}</span>
+          <AnimatedNumber value={v.patients} format={big} className="block font-mono text-[28px] leading-tight tnum text-ink-500" />
           more hospital stays a year at the peer length of stay of {num(c.peer_los, 2)} days.
         </p>
       </section>
@@ -99,7 +102,7 @@ export function WasteView({ w }: { w: WasteData }) {
                 return (
                   <tr key={f.key} className="border-b border-line align-top">
                     <th scope="row" className="py-3 pr-4 text-left font-medium">{f.label}</th>
-                    <td className="whitespace-nowrap py-3 pr-4 text-right font-mono tnum">{big((v.avoidable * val) / u.div)} {u.unit}</td>
+                    <td className="whitespace-nowrap py-3 pr-4 text-right font-mono tnum"><AnimatedNumber value={(v.avoidable * val) / u.div} format={big} /> {u.unit}</td>
                     <td className="whitespace-nowrap py-3 pr-4 text-right font-mono tnum">{num(val, val < 10 ? 1 : 0)} {f.unit.replace(' per bed day', '')}</td>
                     <td className="py-3 text-slate-700">
                       {f.sources.map((src) => (
