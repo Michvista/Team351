@@ -1,7 +1,7 @@
 /** Recharts tooltip body in the house style: Ink background, white 13px text, 8px radius. */
 export function TipBox({ title, rows }: { title: string; rows: { label: string; value: string; color?: string }[] }) {
   return (
-    <div className="rounded-tip bg-ink-500 px-3 py-2 text-tip text-white shadow-card">
+    <div className="rounded-tip bg-ink-500 px-3 py-2 text-tip text-white">
       <p className="font-semibold">{title}</p>
       <dl className="mt-1 space-y-0.5">
         {rows.map((r) => (

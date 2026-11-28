@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { BriefIcon, PulseIcon } from '@/components/icons'
-import { Badge } from '@/components/icons'
+import { PulseIcon } from '@/components/icons'
 import { StatusChip, TierChip } from '@/components/ui/StatusChip'
 import { SYNTHETIC_NOTICE } from '@/components/ui/ChartFrame'
 import { Sparkline } from '@/components/charts/Sparkline'
@@ -59,24 +58,23 @@ export default function BriefPage({ params }: { params: { iso3: string } }) {
   return (
     <article className="mx-auto max-w-[820px] py-10 print:max-w-none print:py-0">
       <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="eyebrow flex items-center gap-2"><BriefIcon size={16} className="text-teal-500" />Board brief</p>
+        <p className="text-small font-medium text-teal-500">Board brief</p>
         <PrintButton />
       </div>
-      <div className="rounded-card border border-line bg-surface p-8 shadow-card print:border-0 print:p-0 print:shadow-none">
-        <header className="flex items-start justify-between gap-6 border-b border-line pb-5">
+      <div className="border border-line bg-surface p-6 sm:p-10 print:border-0 print:p-0">
+        <header className="border-b-2 border-ink-500 pb-5">
           <div>
-            <p className="eyebrow">Allostat board brief &middot; 2024</p>
+            <p className="flex items-center gap-1.5 text-small text-slate-500"><PulseIcon size={16} className="text-coral-500" />Allostat board brief, 2024</p>
             <h1 className="mt-2 font-display text-h1 text-ink-500">{s.name}</h1>
             <p className="mt-1 text-small text-slate-500">{s.income_group} &middot; {getData('summary').countries.length} systems compared</p>
           </div>
-          <Badge size={40}><PulseIcon size={24} /></Badge>
         </header>
 
         <dl className="grid grid-cols-2 gap-4 border-b border-line py-5 sm:grid-cols-4 print:grid-cols-4">
-          <div><dt className="eyebrow">Waiting list</dt><dd className="mt-2"><StatusChip status={s.wait_status} /></dd></div>
-          <div><dt className="eyebrow">Emergency 4 hour</dt><dd className="mt-2"><StatusChip status={s.ed_status} /></dd></div>
-          <div><dt className="eyebrow">Accumulated strain</dt><dd className="mt-2 flex items-center gap-2"><TierChip tier={ld.tier} /><span className="font-mono text-foot text-slate-500">#{rank}</span></dd></div>
-          <div><dt className="eyebrow">Archetype</dt><dd className="mt-2 text-small font-semibold text-ink-500">{arch.name}</dd></div>
+          <div><dt className="text-foot text-slate-500">Waiting list</dt><dd className="mt-2"><StatusChip status={s.wait_status} /></dd></div>
+          <div><dt className="text-foot text-slate-500">Emergency 4 hour</dt><dd className="mt-2"><StatusChip status={s.ed_status} /></dd></div>
+          <div><dt className="text-foot text-slate-500">Accumulated strain</dt><dd className="mt-2 flex items-center gap-2"><TierChip tier={ld.tier} /><span className="font-mono text-foot text-slate-500">#{rank}</span></dd></div>
+          <div><dt className="text-foot text-slate-500">Archetype</dt><dd className="mt-2 text-small font-semibold text-ink-500">{arch.name}</dd></div>
         </dl>
 
         <section className="grid gap-6 border-b border-line py-5 sm:grid-cols-[1fr_auto] print:grid-cols-[1fr_auto]">
@@ -96,10 +94,10 @@ export default function BriefPage({ params }: { params: { iso3: string } }) {
 
         <section className="py-5">
           <h2 className="font-display text-h2">Three actions</h2>
-          <ol className="mt-3 space-y-4">
+          <ol className="mt-3 border-t border-line">
             {actions.map((a, i) => (
-              <li key={a.title} className="grid gap-1 border-l-4 border-teal-500 bg-teal-50 px-4 py-3 text-small print:break-inside-avoid">
-                <p className="font-semibold text-teal-700">{i + 1}. {a.title}</p>
+              <li key={a.title} className="grid gap-1 border-b border-line py-3 text-small print:break-inside-avoid">
+                <p className="font-semibold text-ink-500">{i + 1}. {a.title}</p>
                 <p className="text-ink-500">{a.text}</p>
                 <p className="text-foot text-slate-500">Measure: {a.measure}</p>
               </li>
@@ -107,7 +105,7 @@ export default function BriefPage({ params }: { params: { iso3: string } }) {
           </ol>
         </section>
         <footer className="border-t border-line pt-3 text-foot italic text-muted">
-          {SYNTHETIC_NOTICE} Associations, not proof of cause. Method and formulas: allostat method page.
+          {SYNTHETIC_NOTICE} Associations, not proof of cause. Formulas are on the Allostat method page.
         </footer>
       </div>
     </article>

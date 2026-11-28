@@ -40,7 +40,7 @@ export function FrontierView({ f }: { f: FrontierData }) {
                 const on = groups.includes(g)
                 return (
                   <button key={g} type="button" aria-pressed={on} onClick={() => setGroups((s) => (on ? (s.length > 1 ? s.filter((x) => x !== g) : s) : [...s, g]))}
-                    className={cn('flex h-9 items-center gap-2 rounded-full border px-3 text-small', on ? 'border-ink-200 bg-surface text-ink-500' : 'border-line bg-sunken text-slate-500')}>
+                    className={cn('flex h-9 items-center gap-2 rounded-control border px-3 text-small', on ? 'border-ink-200 bg-surface text-ink-500' : 'border-line bg-sunken text-slate-500')}>
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: on ? INCOME_COLOR[g] : '#CBCED1' }} />{g}
                   </button>
                 )
@@ -87,15 +87,14 @@ export function FrontierView({ f }: { f: FrontierData }) {
         <p className="mt-2 text-foot text-slate-500">Filled dots score 1 and sit on the frontier. Hollow dots could match their results with fewer inputs. Hover any dot for its name. {mode === 'within' ? 'Each line is one income group’s frontier' : 'The line is the frontier across all 32 systems'} on spend alone; the scores also count doctors, nurses and beds, so a system can score 1 below the line.</p>
       </ChartFrame>
 
-      <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
-        <div className="border-b border-line p-6">
-          <span className="mb-3 block h-1 w-8 bg-ink-500" aria-hidden />
+      <div className="border-t-2 border-ink-500">
+        <div className="pb-4 pt-4">
           <h3 className="text-h3">Where do inputs sit above what the results need?</h3>
           <p className="mt-1 text-small text-slate-500">Least efficient first. Slack is the amount of each input the frontier says could go, for the same results, {mode === 'global' ? 'against all systems' : 'scored against income peers'}.</p>
         </div>
         <div className="max-h-[560px] overflow-auto">
           <table className="w-full min-w-[720px] text-small">
-            <thead className="sticky top-0 bg-ink-500 text-left text-white">
+            <thead className="sticky top-0 border-b-2 border-ink-500 bg-paper text-left text-ink-500">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold">System</th>
                 <th scope="col" className="px-4 py-3 text-right font-semibold">Score</th>
@@ -104,7 +103,7 @@ export function FrontierView({ f }: { f: FrontierData }) {
             </thead>
             <tbody>
               {ranked.map((c, i) => (
-                <tr key={c.iso3} className={i % 2 ? 'bg-paper' : ''}>
+                <tr key={c.iso3} className="border-b border-line">
                   <th scope="row" className="px-4 py-2 text-left font-medium"><span className="mr-2 inline-block h-2.5 w-2.5 rounded-full" style={{ background: INCOME_COLOR[c.income_group] }} aria-hidden />{c.name}</th>
                   <td className="px-4 py-2 text-right font-mono tnum">{num(scoreOf(c), 2)}</td>
                   {f.inputs.map((inp) => {
@@ -116,7 +115,7 @@ export function FrontierView({ f }: { f: FrontierData }) {
             </tbody>
           </table>
         </div>
-        <p className="border-t border-line px-6 py-3 text-foot italic text-muted">Source: 10Alytics Global Hackathon 2026 synthetic dataset. Simulated figures, not real world evidence.</p>
+        <p className="pt-3 text-foot italic text-muted">Source: 10Alytics Global Hackathon 2026 synthetic dataset. Simulated figures, not real world evidence.</p>
       </div>
     </div>
   )

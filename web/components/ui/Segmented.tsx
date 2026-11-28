@@ -13,8 +13,8 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'h-9 rounded-[7px] px-3 text-small font-medium transition-colors',
-            value === o.value ? 'bg-surface text-ink-500 shadow-card' : 'text-slate-500 hover:text-ink-500',
+            'h-9 rounded-[4px] px-3 text-small font-medium transition-colors',
+            value === o.value ? 'bg-surface text-ink-500 ring-1 ring-line' : 'text-slate-500 hover:text-ink-500',
           )}
         >
           {o.label}

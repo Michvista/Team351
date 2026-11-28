@@ -12,8 +12,8 @@
 }
 
 @layer components {
-  .eyebrow { @apply text-eyebrow uppercase text-slate-500; }
-  .finding { @apply font-display text-h1 text-ink-500 md:text-display; text-wrap: balance; }
+  .eyebrow { @apply text-small font-medium text-slate-500; }
+  .finding { @apply font-display text-[30px] leading-[1.15] text-ink-500 md:text-[40px]; font-weight: 500; text-wrap: balance; }
   .link { @apply text-teal-500 underline decoration-teal-200 underline-offset-4 hover:decoration-teal-500; }
 }
 

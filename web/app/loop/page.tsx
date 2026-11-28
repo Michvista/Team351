@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { LoopIcon } from '@/components/icons'
 import { NextStep, PageHeader, Section } from '@/components/layout/PageHeader'
 import { CorrBars } from '@/components/charts/Bars'
 import { CoefPlot } from '@/components/charts/CoefPlot'
@@ -25,14 +24,13 @@ export default function LoopPage() {
     <>
       <PageHeader
         eyebrow="The Loop"
-        Icon={LoopIcon}
-        finding="The queue wore out the workforce, and a worn out workforce could not clear the queue."
-        lede={<>Inside each region, burnout rose and fell with the waiting list (r = {corr(loop.within_region.burnout_wait)}). The queue moved first: a growing queue this year went with rising burnout next year (r = {corr(ll.queue_to_burnout.r)}), far more than the other way round (r = {corr(ll.burnout_to_queue.r)}).</>}
+        finding="Where waiting lists grew, staff burnout rose the following year, and vacancies rose with it."
+        lede={<>Inside each region, burnout rose and fell with the waiting list (r = {corr(loop.within_region.burnout_wait)}). The queue tended to move first: this year&apos;s growth in waits went with next year&apos;s rise in burnout (r = {corr(ll.queue_to_burnout.r)}), and the reverse order was weaker (r = {corr(ll.burnout_to_queue.r)}).</>}
       />
 
       <LoopExplorer loop={loop} labels={loopLabels(loop)} />
 
-      <Section kicker="Recovery" title="Recovery travelled with staff, not money or beds">
+      <Section kicker="Recovery" title="Countries whose vacancies rose kept more of their backlog">
         <ChartFrame
           title="What moved with the share of the 2021 backlog still present in 2024?"
           subtitle="32 countries, population weighted. Correlation of each change with the unrecovered backlog share."
@@ -42,11 +40,11 @@ export default function LoopPage() {
         </ChartFrame>
       </Section>
 
-      <Section kicker="Workforce" title="Vacancies and burnout travel together">
+      <Section kicker="Workforce" title="Regions with more empty posts reported more burnout">
         <VacancyScatter points={sample} fit={brief.workforce.vacancy_burnout_fit} r={loop.within_region.vacancy_burnout_overall} rWithin={loop.within_region.vacancy_burnout} />
       </Section>
 
-      <Section kicker="Order" title="Which one moves first?">
+      <Section kicker="Order" title="The waiting list tended to move before burnout">
         <ChartFrame
           title="Does the queue lead burnout, or does burnout lead the queue?"
           subtitle={`Year on year changes per region, one year apart. ${ll.queue_to_burnout.n.toLocaleString('en-GB')} region year pairs, 2019 to 2024.`}
@@ -56,7 +54,7 @@ export default function LoopPage() {
         </ChartFrame>
       </Section>
 
-      <Section kicker="Model" title="Comparing each region with itself over time">
+      <Section kicker="Model" title="Each region compared with itself over time">
         <div className="grid gap-6 lg:grid-cols-2">
           <ChartFrame title="What is associated with longer elective waits?" subtitle={`Fixed effects regression, ${loop.models.wait.n.toLocaleString('en-GB')} region years. Region and year effects removed.`}>
             <CoefPlot coefs={loop.models.wait.coefficients} unit="weeks of wait" />
@@ -76,7 +74,7 @@ export default function LoopPage() {
         </div>
       </Section>
 
-      <NextStep href="/simulate/" label="Retain vs Buy" text="Put the model to work: refill posts or add beds, and compare." />
+      <NextStep href="/simulate/" label="Retain vs Buy" text="Apply these estimates to any system: refill posts or add beds." />
     </>
   )
 }

@@ -1,7 +1,5 @@
 'use client'
 import { useState } from 'react'
-import { BedIcon, LeafIcon, PeopleIcon, ExternalIcon } from '@/components/icons'
-import { Badge } from '@/components/icons'
 import { Callout } from '@/components/ui/Callout'
 import { ChartFrame, SYNTHETIC_NOTICE } from '@/components/ui/ChartFrame'
 import { Formula } from '@/components/ui/Formula'
@@ -30,9 +28,9 @@ export function WasteView({ w }: { w: WasteData }) {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-6 shadow-card md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-4 border-y border-line py-5 md:flex-row md:items-end md:justify-between">
         <div className="md:w-72">
-          <label htmlFor="waste-country" className="eyebrow">System</label>
+          <label htmlFor="waste-country" className="text-small font-medium text-ink-500">System</label>
           <select id="waste-country" value={iso} onChange={(e) => setIso(e.target.value)} className="mt-2 h-11 w-full rounded-control border border-line bg-surface px-3 text-body">
             {[...w.countries].sort((a, b) => a.name.localeCompare(b.name)).map((x) => <option key={x.iso3} value={x.iso3}>{x.name}</option>)}
           </select>
@@ -70,44 +68,51 @@ export function WasteView({ w }: { w: WasteData }) {
         <p className="mt-4 text-small text-slate-700">{share(v.avoidable / v.totalBedDays, 1)} of bed days are avoidable against peers.</p>
       </ChartFrame>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-card border border-line bg-surface p-6 shadow-card">
-          <div className="flex items-center gap-3"><Badge tone="teal"><BedIcon size={18} /></Badge><p className="eyebrow">Beds freed</p></div>
-          <p className="mt-4 font-mono text-kpi tnum">{big(v.bedsFreed)}</p>
-          <p className="mt-2 text-small text-slate-500">beds&apos; worth of capacity, without buying one. <Term tech="Bed day" explain="One bed used for one day.">Bed days</Term> &divide; (365 &times; {num(occ * 100)}%).</p>
-        </div>
-        <div className="rounded-card border border-line bg-surface p-6 shadow-card">
-          <div className="flex items-center gap-3"><Badge tone="teal"><PeopleIcon size={18} /></Badge><p className="eyebrow">Patients who could be treated</p></div>
-          <p className="mt-4 font-mono text-kpi tnum">{big(v.patients)}</p>
-          <p className="mt-2 text-small text-slate-500">more stays a year at the peer length of stay ({num(c.peer_los, 2)} days). Avoidable bed days &divide; peer stay.</p>
-        </div>
-      </div>
+      <section className="grid gap-x-10 gap-y-4 border-y border-line py-5 sm:grid-cols-2">
+        <p className="text-body text-slate-700">
+          <span className="block font-mono text-[28px] leading-tight tnum text-ink-500">{big(v.bedsFreed)}</span>
+          beds&apos; worth of capacity, without buying one. <Term tech="Bed day" explain="One bed used for one day.">Bed days</Term> &divide; (365 &times; {num(occ * 100)}% occupancy).
+        </p>
+        <p className="text-body text-slate-700">
+          <span className="block font-mono text-[28px] leading-tight tnum text-ink-500">{big(v.patients)}</span>
+          more hospital stays a year at the peer length of stay of {num(c.peer_los, 2)} days.
+        </p>
+      </section>
 
       <section>
-        <h2 className="flex items-center gap-2 font-display text-h2"><LeafIcon size={22} className="text-sage-500" /> The footprint of those bed days</h2>
-        <p className="mt-2 max-w-2xl text-small text-slate-500">Each avoidable bed day still uses energy and water and produces waste and carbon. Factors are per occupied bed day, from published studies.</p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {w.factors.map((f) => {
-            const val = factorFor(f, c.income_group)
-            const u = FOOT_UNIT[f.key]
-            return (
-              <article key={f.key} className="flex flex-col rounded-card border border-line bg-surface p-6 shadow-card">
-                <p className="eyebrow">{f.label}</p>
-                <p className="mt-3 font-mono text-[28px] leading-tight tnum">{big((v.avoidable * val) / u.div)}</p>
-                <p className="mt-1 text-small text-slate-500">{u.unit} a year</p>
-                <div className="mt-auto pt-4">
-                  <Formula label="Factor and source">
-                    <p>{num(val, val < 10 ? 1 : 0)} {f.unit}{f.value_lower_income != null ? ` (${num(f.value, 1)} high income, ${num(f.value_lower_income, 1)} elsewhere)` : ''} &times; {big(v.avoidable)} bed days.</p>
-                    {f.sources.map((s) => (
-                      <p key={s.url}><a className="link inline-flex items-center gap-1" href={s.url} target="_blank" rel="noreferrer">{s.name}, {s.year} <ExternalIcon size={12} /></a><br /><span className="text-slate-500">{s.note}</span></p>
-                    ))}
-                  </Formula>
-                </div>
-              </article>
-            )
-          })}
+        <h2 className="font-display text-h2">What those bed days cost the environment</h2>
+        <p className="mt-2 max-w-2xl text-small text-slate-500">An avoidable bed day still uses energy and water and produces clinical waste and carbon. Factors are per occupied bed day, from published studies, applied to {c.name}&apos;s {big(v.avoidable)} avoidable bed days.</p>
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full min-w-[640px] text-small">
+            <thead className="border-b-2 border-ink-500 text-left">
+              <tr>
+                <th scope="col" className="py-2 pr-4 font-semibold">Footprint</th>
+                <th scope="col" className="py-2 pr-4 text-right font-semibold">A year</th>
+                <th scope="col" className="py-2 pr-4 text-right font-semibold">Per bed day</th>
+                <th scope="col" className="py-2 font-semibold">Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              {w.factors.map((f) => {
+                const val = factorFor(f, c.income_group)
+                const u = FOOT_UNIT[f.key]
+                return (
+                  <tr key={f.key} className="border-b border-line align-top">
+                    <th scope="row" className="py-3 pr-4 text-left font-medium">{f.label}</th>
+                    <td className="whitespace-nowrap py-3 pr-4 text-right font-mono tnum">{big((v.avoidable * val) / u.div)} {u.unit}</td>
+                    <td className="whitespace-nowrap py-3 pr-4 text-right font-mono tnum">{num(val, val < 10 ? 1 : 0)} {f.unit.replace(' per bed day', '')}</td>
+                    <td className="py-3 text-slate-700">
+                      {f.sources.map((src) => (
+                        <span key={src.url} className="block"><a className="link" href={src.url} target="_blank" rel="noreferrer">{src.name}, {src.year}</a>. <span className="text-slate-500">{src.note}</span></span>
+                      ))}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
         </div>
-        <p className="mt-4 text-foot italic text-muted">{SYNTHETIC_NOTICE} Footprint factors are published averages applied to simulated bed days.</p>
+        <p className="mt-3 text-foot italic text-muted">{SYNTHETIC_NOTICE} Footprint factors are published averages applied to simulated bed days.</p>
       </section>
     </div>
   )

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { BedIcon } from '@/components/icons'
 import { NextStep, PageHeader } from '@/components/layout/PageHeader'
 import { getData } from '@/lib/data'
 import { big, share } from '@/lib/format'
@@ -16,12 +15,11 @@ export default function WastePage() {
     <>
       <PageHeader
         eyebrow="Hidden Waste"
-        Icon={BedIcon}
-        finding="Capacity is already paid for. It is lost to readmissions and stays longer than peers manage."
-        lede={<>If every region matched the best quarter of its income group on readmissions and length of stay, {share(avoid / total)} of all bed days in 2024 would be freed. In the United Kingdom that is {big(gbr.avoidable_bed_days)} bed days a year, with no new procurement.</>}
+        finding={<>In 2024 the United Kingdom used {big(gbr.avoidable_bed_days)} bed days on readmissions and stays longer than its peer regions manage.</>}
+        lede={<>That is {share(gbr.avoidable_share, 1)} of its occupied bed days, which could be freed without buying anything if every region matched the best quarter of high income regions. Across all 32 systems the share is {share(avoid / total)}. Choose a system and an occupancy assumption below.</>}
       />
       <WasteView w={w} />
-      <NextStep href="/method/" label="Method and Data" text="Every formula, assumption and limitation behind these numbers." />
+      <NextStep href="/method/" label="Method and Data" text="The formulas, assumptions and checks behind every page." />
     </>
   )
 }

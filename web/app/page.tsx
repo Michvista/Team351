@@ -1,56 +1,109 @@
 import Link from 'next/link'
+import { EdLine } from '@/components/charts/EdLine'
 import { LoopDiagram } from '@/components/charts/LoopDiagram'
-import { ArrowIcon, PulseIcon } from '@/components/icons'
 import { ButtonLink } from '@/components/ui/Button'
-import { Kpi } from '@/components/ui/Kpi'
-import { SYNTHETIC_NOTICE } from '@/components/ui/ChartFrame'
+import { ChartFrame, SYNTHETIC_NOTICE } from '@/components/ui/ChartFrame'
 import { getData } from '@/lib/data'
-import { num, share } from '@/lib/format'
+import { corr, num, share } from '@/lib/format'
 import { loopLabels } from '@/lib/loopLabels'
 
 export default function FrontDoor() {
   const s = getData('summary')
   const loop = getData('loop')
+  const brief = getData('brief_answers')
   const h = s.headline
   const worse = h.worse_after_2021
-  const worseName = worse.length === 1 ? s.countries.find((c) => c.iso3 === worse[0])?.name : null
+  const worseName = worse.length === 1 ? s.countries.find((c) => c.iso3 === worse[0])?.name : `${worse.length} systems`
+  const lag = loop.lead_lag.find((x) => x.key === 'queue_to_burnout')!
+  const rc = Object.fromEntries(loop.recovery.correlations.map((c) => [c.key, c.r]))
+
+  const findings = [
+    { n: `${num(h.ed_low.value, 1)}%`, href: '/ledger/', head: `Emergency departments were at their worst in ${h.ed_low.quarter}, a year after the acute phase ended.`,
+      how: `Share of ED patients seen within 4 hours, mean of 212 regions. It was ${num(h.ed_low.mean_2019, 1)}% in 2019, and ${share(h.regions_ed_recovered)} of regions are back within a point of that.` },
+    { n: share(h.regions_wait_recovered, 1), href: '/ledger/', head: 'of regions have their elective waits back within 5% of 2019.',
+      how: `Mean wait went from ${num(h.wait_by_year['2019'], 1)} weeks in 2019 to ${num(h.wait_by_year['2021'], 1)} in 2021, and stood at ${num(h.wait_by_year['2024'], 1)} in 2024.` },
+    { n: `r = ${corr(lag.r)}`, href: '/loop/', head: 'A longer queue this year went with more staff burnout the next.',
+      how: `Year on year changes in each region, ${lag.n.toLocaleString('en-GB')} pairs. The reverse order is weaker (r = ${corr(loop.lead_lag.find((x) => x.key === 'burnout_to_queue')!.r)}).` },
+    { n: `r = ${corr(rc.vacancy_rise)}`, href: '/loop/', head: 'Countries whose vacancies rose most kept more of their backlog.',
+      how: `Rise in vacancy rate 2019 to 2024 against the share of the 2021 backlog left in 2024. For spend per person the figure is ${corr(rc.spend_level)}, for change in beds ${corr(rc.beds_change)}.` },
+    { n: `${worse.length} of 32`, href: worse.length === 1 ? `/brief/${worse[0].toLowerCase()}/` : '/ledger/', head: worse.length === 1 ? `${worseName} is the only system whose waits rose after 2021.` : 'systems saw waits rise after 2021.',
+      how: `${num(h.uk_wait['2021'], 1)} weeks in 2021, ${num(h.uk_wait['2024'], 1)} in 2024, while its burnout and vacancy rates stayed above its peers.` },
+  ]
+
+  const pages = [
+    ['/ledger/', 'Shock Ledger', 'How deep each system fell, when it turned, and how much of the shock is left.'],
+    ['/loop/', 'The Loop', 'How waits, burnout and vacancies moved together inside each region.'],
+    ['/simulate/', 'Retain vs Buy', 'Refill posts or add beds for any of the 32 systems, with the footprint of each.'],
+    ['/load/', 'Load Index', 'Accumulated strain against each region’s own past, and a 2025 watch list.'],
+    ['/frontier/', 'Efficiency Frontier', 'Care delivered for the money, staff and beds put in.'],
+    ['/waste/', 'Hidden Waste', 'Bed days lost to readmissions and long stays, and what they cost the environment.'],
+    ['/brief/gbr/', 'Board briefs', 'One printable page for each country. Find any country from the search box.'],
+  ]
 
   return (
     <>
-      <section className="grid items-center gap-10 pb-12 pt-10 md:pt-20 lg:grid-cols-[1.15fr_1fr]">
+      <section className="grid gap-x-12 gap-y-6 pb-10 pt-10 md:pt-16 lg:grid-cols-[1fr_340px] lg:items-end">
         <div>
-          <p className="eyebrow flex items-center gap-2"><PulseIcon size={16} className="text-teal-500" />For health authority boards</p>
-          <h1 className="mt-5 font-display text-[36px] font-semibold leading-[1.1] tracking-[-0.01em] text-ink-500 sm:text-display" style={{ textWrap: 'balance' }}>
-            The pandemic left a queue. The queue wore out the staff. Staff, not money or beds, decided who recovered.
+          <p className="text-small font-medium text-teal-500">32 health systems, 212 regions, 2018 to 2024</p>
+          <h1 className="mt-3 max-w-3xl font-display text-[34px] font-medium leading-[1.12] text-ink-500 md:text-[46px]" style={{ textWrap: 'balance' }}>
+            The health systems that recovered from the pandemic were the ones that held on to their staff.
           </h1>
-          <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-slate-700">
-            Allostat measures the strain 32 health systems carried from 2018 to 2024 and shows where a board should act first.
-            The cheapest and greenest capacity you can buy is the staff you already have. <strong className="font-semibold text-ink-500">Retain before you buy.</strong>
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/ledger/">See who recovered <ArrowIcon size={18} /></ButtonLink>
-            <ButtonLink href="/simulate/" variant="secondary">Try the simulator</ButtonLink>
+        </div>
+        <div className="text-body text-slate-700">
+          <p>For a regional health authority board deciding where money, staff and beds go next. Our recommendation is to refill vacant posts first, recover avoidable bed days second, and buy new beds last.</p>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <ButtonLink href="/ledger/">See who recovered</ButtonLink>
+            <Link href="/simulate/" className="link text-small font-medium">Compare staff with beds</Link>
           </div>
         </div>
-        <Link href="/loop/" className="block rounded-card border border-line bg-surface p-4 shadow-card transition-colors hover:border-teal-200 sm:p-6" aria-label="Open The Loop">
+      </section>
+
+      <ChartFrame title="When were emergency departments under most pressure?" subtitle="Share of ED patients admitted, transferred or discharged within 4 hours, mean of 212 regions, by quarter.">
+        <EdLine data={brief.shock.ed_by_quarter} low={h.ed_low} base2019={h.ed_low.mean_2019} />
+      </ChartFrame>
+
+      <section className="mt-16" aria-labelledby="findings">
+        <h2 id="findings" className="font-display text-h2 text-ink-500">What the data shows</h2>
+        <ol className="mt-6 border-t border-ink-500">
+          {findings.map((f) => (
+            <li key={f.head} className="grid gap-x-8 gap-y-1 border-b border-line py-5 md:grid-cols-[180px_1fr]">
+              <p className="font-mono text-[26px] leading-tight tnum text-ink-500">{f.n}</p>
+              <div>
+                <p className="text-body font-medium text-ink-500"><Link href={f.href} className="hover:underline">{f.head}</Link></p>
+                <p className="mt-1 text-small text-slate-500">{f.how}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 text-foot italic text-muted">{SYNTHETIC_NOTICE} Correlations are associations, not proof of cause.</p>
+      </section>
+
+      <section className="mt-16 grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+        <div>
+          <h2 className="font-display text-h2 text-ink-500">Why most systems stalled</h2>
+          <div className="mt-4 space-y-3 text-body text-slate-700">
+            <p>Waiting lists grew during the pandemic. In the year after a region&apos;s queue grew, its staff burnout tended to rise, and vacancies rose in step with burnout.</p>
+            <p>Fewer staff meant fewer patients seen, so the queue stayed long. We call this the Loop. Germany, Denmark, Finland and Norway cleared their backlog, and all four kept vacancies within a third of a point of their 2019 level.</p>
+          </div>
+          <Link href="/loop/" className="link mt-4 inline-block text-small font-medium">See the evidence for each link</Link>
+        </div>
+        <Link href="/loop/" aria-label="Open The Loop" className="block">
           <LoopDiagram labels={loopLabels(loop)} compact />
-          <p className="mt-2 text-center text-foot italic text-muted">{SYNTHETIC_NOTICE}</p>
         </Link>
       </section>
 
-      <section aria-labelledby="tiles" className="border-t border-line pt-10">
-        <h2 id="tiles" className="eyebrow">Where the system stands</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Kpi tone="coral" href="/ledger/" label="Emergency low point" value={num(h.ed_low.value, 1)} unit="%"
-               context={`of ED patients seen in 4 hours in ${h.ed_low.quarter}, against ${num(h.ed_low.mean_2019, 1)}% in 2019. It broke after the pandemic, not during it.`} />
-          <Kpi tone="coral" href="/ledger/" label="Regions back on ED" value={share(h.regions_ed_recovered)} unit=""
-               context="of 212 regions are within one point of their 2019 emergency department score in 2024." />
-          <Kpi tone="amber" href="/ledger/" label="Backlog cleared" value={share(h.regions_wait_recovered, 1)} unit=""
-               context={`of regions are back within 5% of their 2019 elective wait. Waits went from ${num(h.wait_by_year['2019'], 1)} to ${num(h.wait_by_year['2021'], 1)} weeks and are ${num(h.wait_by_year['2024'], 1)} now.`} />
-          <Kpi tone="ink" href={worse.length === 1 ? `/brief/${worse[0].toLowerCase()}/` : '/ledger/'} label="Worse after 2021" value={`${worse.length} of 32`} unit=""
-               context={worseName ? `${worseName} is the only system whose waits rose after 2021: ${num(h.uk_wait['2021'], 1)} weeks then, ${num(h.uk_wait['2024'], 1)} in 2024.` : 'systems saw waits rise after 2021.'} />
-        </div>
-        <p className="mt-4 text-foot italic text-muted">{SYNTHETIC_NOTICE}</p>
+      <section className="mt-16" aria-labelledby="contents">
+        <h2 id="contents" className="font-display text-h2 text-ink-500">In this app</h2>
+        <table className="mt-6 w-full border-t border-ink-500 text-small">
+          <tbody>
+            {pages.map(([href, name, what]) => (
+              <tr key={href} className="border-b border-line">
+                <th scope="row" className="w-44 py-3 pr-6 text-left align-top font-medium"><Link href={href} className="link">{name}</Link></th>
+                <td className="py-3 text-slate-700">{what}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
     </>
   )

@@ -4,7 +4,7 @@ A health system command centre that measures how much strain each system carried
 
 **The finding in one breath.** The pandemic left a queue. The queue wore out the workforce. The workforce, not the money and not the beds, decided which health systems recovered. So the cheapest, greenest capacity a board can buy is the staff it already has: **retain before you buy**.
 
-- Live app: _add the Vercel URL after the first deploy_
+- Live app: https://team351-allostat.vercel.app
 - Demo video: _add the link after upload_
 - Team 351, 10Alytics Global Data Hackathon 2026, Track 1: Health (Healthcare Capacity, Supplies and Waste, SDG 12)
 

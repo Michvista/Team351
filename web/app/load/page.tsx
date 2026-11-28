@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { LoadIcon } from '@/components/icons'
 import { NextStep, PageHeader, Section } from '@/components/layout/PageHeader'
 import { getData } from '@/lib/data'
 import { LoadRanking } from './LoadRanking'
@@ -15,15 +14,14 @@ export default function LoadPage() {
     <>
       <PageHeader
         eyebrow="Load Index and Early Warning"
-        Icon={LoadIcon}
         finding={`${top.name} carries the most accumulated strain of any system in 2024.`}
-        lede="Each region is measured against its own 2018 to 2019 level on five strains: elective wait, ED shortfall, ICU occupancy, burnout and vacancies. Move the weights to test whether the ranking holds."
+        lede="Each region is measured against its own 2018 to 2019 level on five strains: elective wait, ED shortfall, ICU occupancy, burnout and vacancies. The weights are adjustable; moving any one by 0.1 shifts the top five by two places at most."
       />
       <LoadRanking load={load} />
-      <Section kicker="Early Warning" title="Who is heading for trouble in 2025?">
+      <Section kicker="Early Warning" title="A 2025 watch list, and why it is only a watch list">
         <EarlyWarning ew={ew} />
       </Section>
-      <NextStep href="/frontier/" label="Efficiency Frontier" text="Who gets the most care from their money, staff and beds." />
+      <NextStep href="/frontier/" label="Efficiency Frontier" text="How much care each system delivers for its money, staff and beds." />
     </>
   )
 }

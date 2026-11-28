@@ -14,10 +14,10 @@ const W = 188, H = 64
 
 // Curved arrows between box edges, drawn clockwise.
 const EDGES: Record<LoopEdge, { d: string; lx: number; ly: number; anchor: 'start' | 'end' | 'middle' }> = {
-  queue_burnout: { d: 'M 418 66 Q 520 86 536 160', lx: 500, ly: 98, anchor: 'start' },
-  burnout_vacancy: { d: 'M 536 240 Q 520 318 420 336', lx: 500, ly: 306, anchor: 'start' },
-  vacancy_capacity: { d: 'M 222 336 Q 120 318 104 240', lx: 140, ly: 306, anchor: 'end' },
-  capacity_queue: { d: 'M 104 160 Q 120 86 222 66', lx: 140, ly: 98, anchor: 'end' },
+  queue_burnout: { d: 'M 418 66 Q 520 86 536 160', lx: 556, ly: 96, anchor: 'start' },
+  burnout_vacancy: { d: 'M 536 240 Q 520 318 420 336', lx: 556, ly: 312, anchor: 'start' },
+  vacancy_capacity: { d: 'M 222 336 Q 120 318 104 240', lx: 84, ly: 312, anchor: 'end' },
+  capacity_queue: { d: 'M 104 160 Q 120 86 222 66', lx: 84, ly: 96, anchor: 'end' },
 }
 
 export function LoopDiagram({
@@ -56,8 +56,8 @@ export function LoopDiagram({
         const on = selected === k
         return (
           <g key={k} {...act(k)} aria-label={interactive ? `${n.title}: ${n.sub}` : undefined}>
-            <rect x={n.x - W / 2} y={n.y - H / 2} width={W} height={H} rx={14} fill={n.fill} stroke={on ? '#0E3B43' : 'none'} strokeWidth={on ? 3 : 0} />
-            <rect className="ring opacity-0" x={n.x - W / 2 - 4} y={n.y - H / 2 - 4} width={W + 8} height={H + 8} rx={16} fill="none" stroke="#8BB4B9" strokeWidth={3} />
+            <rect x={n.x - W / 2} y={n.y - H / 2} width={W} height={H} rx={6} fill={n.fill} stroke={on ? '#0E3B43' : 'none'} strokeWidth={on ? 3 : 0} />
+            <rect className="ring opacity-0" x={n.x - W / 2 - 4} y={n.y - H / 2 - 4} width={W + 8} height={H + 8} rx={8} fill="none" stroke="#8BB4B9" strokeWidth={3} />
             <text x={n.x} y={n.y - 4} textAnchor="middle" fill="#FFFFFF" className="font-sans text-[17px]" fontWeight={600}>{n.title}</text>
             <text x={n.x} y={n.y + 17} textAnchor="middle" fill="#FFFFFF" fillOpacity={0.85} className="font-sans text-[12.5px]">{n.sub}</text>
           </g>

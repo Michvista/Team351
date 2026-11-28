@@ -30,7 +30,7 @@ export function Drawer({ open, onClose, title, children }: { open: boolean; onCl
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="absolute inset-y-0 right-0 flex w-full flex-col bg-paper shadow-card outline-none sm:w-[480px] sm:border-l sm:border-line"
+        className="absolute inset-y-0 right-0 flex w-full flex-col bg-paper outline-none sm:w-[480px] sm:border-l sm:border-line"
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-6">
           <p className="font-display text-h2 text-ink-500">{title}</p>

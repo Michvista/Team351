@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import type { Metadata } from 'next'
-import { DownloadIcon, ExternalIcon, FlaskIcon } from '@/components/icons'
+import { DownloadIcon, ExternalIcon } from '@/components/icons'
 import { PageHeader, Section } from '@/components/layout/PageHeader'
 import { NOTEBOOK_URL, REPO_URL } from '@/components/layout/nav'
 import { Card } from '@/components/ui/Card'
@@ -105,7 +105,7 @@ export default function MethodPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Method and Data" Icon={FlaskIcon} finding="Every number on every page traces back to a formula here."
+      <PageHeader eyebrow="Method and Data" finding="How each number in Allostat was calculated, and what it cannot tell you."
         lede={<>One Python pipeline reads the five raw tables, does all the maths once and writes small JSON files. The app only reads those files. Run it yourself with <code className="rounded bg-sunken px-1.5 py-0.5 font-mono text-[15px]">python -m pipeline.export</code>.</>} />
 
       <Callout tone="amber" title="Synthetic data">
@@ -113,11 +113,11 @@ export default function MethodPage() {
       </Callout>
 
       <Section kicker="The brief, answered" title="Every guiding question, with its number">
-        <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+        <div className="overflow-x-auto">
           <table className="w-full text-small">
-            <thead className="bg-ink-500 text-left text-white"><tr><th scope="col" className="hidden px-4 py-3 font-semibold md:table-cell">Area</th><th scope="col" className="px-4 py-3 font-semibold">Question</th><th scope="col" className="px-4 py-3 font-semibold">Answer</th></tr></thead>
+            <thead className="border-b-2 border-ink-500 bg-paper text-left text-ink-500"><tr><th scope="col" className="hidden px-4 py-3 font-semibold md:table-cell">Area</th><th scope="col" className="px-4 py-3 font-semibold">Question</th><th scope="col" className="px-4 py-3 font-semibold">Answer</th></tr></thead>
             <tbody>{answers.map(([a, q, ans], i) => (
-              <tr key={q} className={`align-top ${i % 2 ? 'bg-paper' : ''}`}>
+              <tr key={q} className="border-b border-line align-top">
                 <td className="hidden whitespace-nowrap px-4 py-3 text-slate-500 md:table-cell">{a}</td>
                 <th scope="row" className="w-1/4 px-4 py-3 text-left font-medium">{q}</th>
                 <td className="px-4 py-3 text-slate-700">{ans}</td>
@@ -128,16 +128,20 @@ export default function MethodPage() {
         <p className="mt-3 text-foot text-slate-500">&ldquo;Overall&rdquo; figures are means across the 212 regions. Country figures are population weighted. EU means use EU member regions.</p>
       </Section>
 
-      <Section kicker="Modules" title="Ten modules, one pipeline">
-        <div className="grid gap-4 md:grid-cols-2">
-          {MODULES.map(([id, name, q, how]) => (
-            <Card key={id} as="article">
-              <p className="font-mono text-small text-teal-500">{id}</p>
-              <h3 className="mt-1 text-h3">{name}</h3>
-              <p className="mt-2 text-small text-ink-500">{q}</p>
-              <p className="mt-3 rounded-control bg-sunken p-3 text-small text-slate-700">{how}</p>
-            </Card>
-          ))}
+      <Section kicker="Modules" title="The ten analysis modules">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-small">
+            <thead className="border-b-2 border-ink-500 text-left"><tr><th className="py-2 pr-4 font-semibold">Module</th><th className="py-2 pr-4 font-semibold">Question</th><th className="py-2 font-semibold">How</th></tr></thead>
+            <tbody>
+              {MODULES.map(([id, name, q, how]) => (
+                <tr key={id} className="border-b border-line align-top">
+                  <th scope="row" className="whitespace-nowrap py-3 pr-4 text-left font-medium"><span className="font-mono text-slate-500">{id}</span> {name}</th>
+                  <td className="py-3 pr-4 text-ink-500">{q}</td>
+                  <td className="py-3 text-slate-700">{how}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </Section>
 

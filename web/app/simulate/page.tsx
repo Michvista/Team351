@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { SlidersIcon } from '@/components/icons'
 import { NextStep, PageHeader } from '@/components/layout/PageHeader'
 import { getData } from '@/lib/data'
 import { Simulator } from './Simulator'
@@ -12,12 +11,11 @@ export default function SimulatePage() {
     <>
       <PageHeader
         eyebrow="Retain vs Buy"
-        Icon={SlidersIcon}
-        finding="Refilling empty posts shortens the queue. Buying beds does not, and it brings a footprint with it."
-        lede="Pick a system, then move the sliders. Each card applies what happened inside regions that changed in the same way between 2018 and 2024."
+        finding="Compare refilling staff posts with adding beds, for any of the 32 systems."
+        lede="Between 2018 and 2024, regions that cut vacancies or added nurses saw shorter elective waits. Regions that added beds saw no measurable change in waits, though their ED times improved. The tool applies those estimates to the system you choose."
       />
       <Simulator sim={sim} />
-      <NextStep href="/load/" label="Load Index and Early Warning" text="Where to act first: who carries the most strain now, and who is heading for trouble." />
+      <NextStep href="/load/" label="Load Index and Early Warning" text="Which systems carry the most strain now, and which to watch in 2025." />
     </>
   )
 }

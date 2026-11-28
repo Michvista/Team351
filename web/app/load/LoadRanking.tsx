@@ -82,9 +82,9 @@ export function LoadRanking({ load }: { load: LoadData }) {
           })}
         </ol>
       </ChartFrame>
-      <aside className="h-fit space-y-5 rounded-card border border-line bg-surface p-6 shadow-card lg:sticky lg:top-24">
+      <aside className="h-fit space-y-5 rounded-card border border-line bg-surface p-5 lg:sticky lg:top-24">
         <div>
-          <p className="eyebrow">Weights</p>
+          <h3 className="text-h3">Weights</h3>
           <p className="mt-1 text-small text-slate-500">How much each strain counts. Ranks update as you move them.</p>
         </div>
         {KEYS.map((k) => (

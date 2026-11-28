@@ -68,11 +68,11 @@ export function LedgerView({ ledger, shapes, mapW, mapH }: { ledger: LedgerData;
         <p className="mt-2 text-foot text-slate-500">Select a country on the map or in the table to open its ledger.</p>
       </ChartFrame>
 
-      <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+      <div className="border-t-2 border-ink-500">
         <div className="max-h-[640px] overflow-auto">
           <table className="w-full min-w-[640px] text-small">
             <caption className="sr-only">Countries ranked by share of the {META[metric].label.toLowerCase()} shock still present in 2024</caption>
-            <thead className="sticky top-0 z-10 bg-ink-500 text-left text-white">
+            <thead className="sticky top-0 z-10 border-b-2 border-ink-500 bg-paper text-left text-ink-500">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold">Country</th>
                 <th scope="col" className="px-4 py-3 font-semibold">Status</th>
@@ -86,7 +86,7 @@ export function LedgerView({ ledger, shapes, mapW, mapH }: { ledger: LedgerData;
               {rows.map((c, i) => {
                 const t = c[metric]
                 return (
-                  <tr key={c.iso3} className={i % 2 ? 'bg-paper' : 'bg-surface'}>
+                  <tr key={c.iso3} className="border-b border-line hover:bg-teal-50">
                     <th scope="row" className="px-4 py-2 text-left font-medium">
                       <button type="button" onClick={() => setOpen(c.iso3)} className="link text-left no-underline hover:underline">{c.name}</button>
                     </th>
@@ -128,14 +128,14 @@ function CountryLedger({ c, quarters, metric }: { c: LedgerCountry; quarters: st
                 ['Lowest point', quarters[t.trough], ''],
                 ['Still present', share(t.unrecovered), 'of depth'],
               ].map(([k, v, s]) => (
-                <div key={k} className="rounded-control bg-surface p-3">
-                  <dt className="eyebrow">{k}</dt>
+                <div key={k} className="border-t border-line pt-2">
+                  <dt className="text-foot text-slate-500">{k}</dt>
                   <dd className="mt-1 font-mono text-h3 tnum">{v}</dd>
                   {s ? <dd className="text-foot text-slate-500">{s}</dd> : null}
                 </div>
               ))}
             </dl>
-            <div className="rounded-control bg-surface p-3">
+            <div>
               <TriangleChart t={t} quarters={quarters} metric={m} height={220} />
               <div className="mt-2"><TriangleLegend /></div>
             </div>

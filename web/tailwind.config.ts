@@ -41,7 +41,7 @@ const config: Config = {
         kpi: ['40px', { lineHeight: '1', letterSpacing: '-0.02em', fontWeight: '500' }],
         foot: ['12px', { lineHeight: '1.3' }],
       },
-      borderRadius: { card: '14px', control: '10px', tip: '8px' },
+      borderRadius: { card: '6px', control: '6px', tip: '4px', chip: '3px' },
       boxShadow: { card: '0 1px 2px rgba(14,59,67,.06), 0 4px 12px rgba(14,59,67,.06)' },
       maxWidth: { page: '1200px' },
       height: { bar: '64px' },

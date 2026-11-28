@@ -13,7 +13,7 @@ const STATUS = {
 export function StatusChip({ status, className }: { status: Status; className?: string }) {
   const s = STATUS[status]
   return (
-    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-small font-medium', s.cls, className)}>
+    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-chip px-2 py-0.5 text-small font-medium', s.cls, className)}>
       <s.Icon size={14} className={s.icon} />
       {s.label}
     </span>
@@ -31,7 +31,7 @@ const TIER = {
 export function TierChip({ tier }: { tier: Tier }) {
   const t = TIER[tier]
   return (
-    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-small font-medium', t.cls)}>
+    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-chip px-2 py-0.5 text-small font-medium', t.cls)}>
       <span className={cn('h-2 w-2 rounded-full', t.dot)} aria-hidden />
       {t.label}
     </span>

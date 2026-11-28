@@ -41,15 +41,14 @@ export function LoopExplorer({ loop, labels }: { loop: LoopData; labels: Record<
   const [sel, setSel] = useState<LoopEdge>('queue_burnout')
   const ev = evidence(loop, sel)
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-      <div className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-6">
+    <div className="grid gap-8 border-t-2 border-ink-500 pt-4 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
+      <div>
         <p className="text-small text-slate-500">Select an arrow or a box to see the number behind it.</p>
         <LoopDiagram labels={labels} selected={sel} onSelect={(k) => setSel(k in NODE_EDGE ? NODE_EDGE[k as LoopNode] : (k as LoopEdge))} />
         <p className="text-foot italic text-muted">{SYNTHETIC_NOTICE}</p>
       </div>
-      <aside aria-live="polite" className="flex flex-col rounded-card border border-line bg-surface p-6 shadow-card">
-        <p className="eyebrow">Evidence</p>
-        <h2 className="mt-2 font-display text-h2 text-ink-500">{ev.title}</h2>
+      <aside aria-live="polite" className="flex flex-col lg:border-l lg:border-line lg:pl-10">
+        <h2 className="font-display text-h2 text-ink-500">{ev.title}</h2>
         <p className="mt-4 font-mono text-kpi tnum text-ink-500">{ev.big}</p>
         <p className="mt-1 text-small text-slate-500">{ev.unit}</p>
         <p className="mt-4 text-body text-slate-700">{ev.body}</p>

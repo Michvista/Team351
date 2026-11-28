@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { LedgerIcon } from '@/components/icons'
 import { NextStep, PageHeader } from '@/components/layout/PageHeader'
 import { getData } from '@/lib/data'
 import { share } from '@/lib/format'
@@ -16,12 +15,11 @@ export default function LedgerPage() {
     <>
       <PageHeader
         eyebrow="Shock Ledger"
-        Icon={LedgerIcon}
-        finding="Intensive care healed. The queue at the front door did not."
-        lede={<>No region is back within one point of its 2019 emergency department score, and only {share(h.regions_wait_within_5pct_of_2019, 1)} of regions are back within 5% of their 2019 elective wait. {waitRecovered} of 32 countries fully cleared the waiting list shock.</>}
+        finding={<>{waitRecovered} of 32 systems have cleared their waiting list shock. None has its emergency department back at its 2019 level.</>}
+        lede={<>Intensive care occupancy returned to its old level by 2023. Elective waits and emergency department times did not: only {share(h.regions_wait_within_5pct_of_2019, 1)} of the 212 regions are back within 5% of their 2019 wait. Select any country for its quarter by quarter record.</>}
       />
       <LedgerView ledger={ledger} shapes={worldShapes()} mapW={MAP_W} mapH={MAP_H} />
-      <NextStep href="/loop/" label="The Loop" text="Why the queue stayed: it wore out the people meant to clear it." />
+      <NextStep href="/loop/" label="The Loop" text="How the waiting list and the workforce affected each other." />
     </>
   )
 }

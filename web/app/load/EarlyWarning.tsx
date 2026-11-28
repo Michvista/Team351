@@ -22,7 +22,7 @@ export function EarlyWarning({ ew }: { ew: EarlyWarningData }) {
         <ChartFrame title="Which regions do the strain signals point to for 2025?" subtitle="Top 12 of 212 regions, ranked by projected rise in wait and fall in ED together.">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-small">
-              <thead className="bg-ink-500 text-left text-white">
+              <thead className="border-b-2 border-ink-500 bg-paper text-left text-ink-500">
                 <tr>
                   <th scope="col" className="px-3 py-2 font-semibold">#</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Region</th>
@@ -33,7 +33,7 @@ export function EarlyWarning({ ew }: { ew: EarlyWarningData }) {
               </thead>
               <tbody>
                 {top.map((r, i) => (
-                  <tr key={r.id} className={i % 2 ? 'bg-paper' : ''}>
+                  <tr key={r.id} className="border-b border-line">
                     <td className="px-3 py-2 font-mono tnum text-slate-500">{r.rank}</td>
                     <td className="px-3 py-2"><a href={`/brief/${r.iso3.toLowerCase()}/`} className="hover:underline">{r.name}</a></td>
                     <td className="whitespace-nowrap px-3 py-2 text-right font-mono tnum">{num(r.wait_2024, 1)} <span className="text-slate-500">to</span> {num(r.wait_2025, 1)}</td>
@@ -45,9 +45,8 @@ export function EarlyWarning({ ew }: { ew: EarlyWarningData }) {
             </table>
           </div>
         </ChartFrame>
-        <section className="rounded-card border border-line bg-surface p-6 shadow-card">
-          <p className="eyebrow">Model card</p>
-          <h3 className="mt-2 text-h3">Average error on held out years</h3>
+        <section className="border-t-2 border-ink-500 pt-4">
+          <h3 className="text-h3">Model card: average error on held out years</h3>
           <p className="mt-1 text-small text-slate-500">{mc.validation}</p>
           <table className="mt-4 w-full text-small">
             <thead><tr className="border-b border-line text-left text-slate-500"><th className="py-2 font-medium">Model</th><th className="py-2 text-right font-medium">Wait, weeks</th><th className="py-2 text-right font-medium">ED, points</th></tr></thead>

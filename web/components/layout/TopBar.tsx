@@ -52,7 +52,7 @@ function CountrySearch({ countries, onGo }: { countries: Country[]; onGo?: () =>
         className="h-10 w-full rounded-control border border-line bg-surface pl-9 pr-3 text-small text-ink-500 placeholder:text-slate-500"
       />
       {open ? (
-        <ul id={`${id}-list`} role="listbox" className="absolute right-0 top-full z-40 mt-2 max-h-80 w-full min-w-[240px] overflow-y-auto rounded-control border border-line bg-surface py-1 shadow-card">
+        <ul id={`${id}-list`} role="listbox" className="absolute right-0 top-full z-40 mt-2 max-h-80 w-full min-w-[240px] overflow-y-auto rounded-control border border-line bg-surface py-1">
           {matches.length === 0 ? <li className="px-3 py-2 text-small text-slate-500">No country matches &ldquo;{q}&rdquo;</li> : null}
           {matches.map((c, i) => (
             <li
@@ -87,26 +87,25 @@ export function TopBar({ countries }: { countries: Country[] }) {
   }, [menu])
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-[2px]">
+    <header className="no-print sticky top-0 z-40 border-b border-line bg-paper">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
       <div className="mx-auto flex h-bar max-w-page items-center gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Allostat home">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[7px] bg-ink-500 text-white"><PulseIcon size={20} /></span>
-          <span className="font-display text-[20px] font-semibold tracking-tight text-ink-500">Allostat</span>
+        <Link href="/" className="flex shrink-0 items-center gap-2 text-ink-500" aria-label="Allostat home">
+          <PulseIcon size={22} className="text-coral-500" />
+          <span className="font-display text-[20px] font-semibold tracking-tight">Allostat</span>
         </Link>
         <nav aria-label="Pages" className="hidden flex-1 items-center justify-center lg:flex">
           <ul className="flex items-center gap-1">
-            {NAV.map(({ href, label, Icon }) => {
+            {NAV.map(({ href, label }) => {
               const on = path?.startsWith(href.replace(/\/$/, ''))
               return (
                 <li key={href}>
                   <Link
                     href={href}
                     aria-current={on ? 'page' : undefined}
-                    className={cn('flex h-9 items-center gap-1.5 rounded-control px-2.5 text-small font-medium transition-colors xl:px-3',
-                      on ? 'bg-ink-500 text-white' : 'text-slate-700 hover:bg-sunken hover:text-ink-500')}
+                    className={cn('flex h-bar items-center border-b-2 px-2.5 text-small transition-colors xl:px-3',
+                      on ? 'border-ink-500 font-medium text-ink-500' : 'border-transparent text-slate-700 hover:text-ink-500')}
                   >
-                    <Icon size={16} />
                     {label}
                   </Link>
                 </li>
@@ -117,7 +116,7 @@ export function TopBar({ countries }: { countries: Country[] }) {
         <div className="ml-auto hidden w-56 lg:block"><CountrySearch countries={countries} /></div>
         <button
           type="button"
-          className="ml-auto flex h-10 items-center gap-2 rounded-control border border-line bg-surface px-3 text-small font-medium text-ink-500 lg:hidden"
+          className="ml-auto flex h-10 items-center gap-2 px-1 text-small font-medium text-ink-500 lg:hidden"
           aria-expanded={menu}
           aria-controls="mobile-menu"
           onClick={() => setMenu((m) => !m)}
@@ -129,11 +128,10 @@ export function TopBar({ countries }: { countries: Country[] }) {
       {menu ? (
         <div id="mobile-menu" ref={sheet} className="border-t border-line bg-paper px-4 pb-6 pt-4 lg:hidden">
           <CountrySearch countries={countries} onGo={() => setMenu(false)} />
-          <ul className="mt-4 grid grid-cols-1 gap-1 sm:grid-cols-2">
-            {NAV.map(({ href, long, Icon }) => (
+          <ul className="mt-4 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+            {NAV.map(({ href, long }) => (
               <li key={href}>
-                <Link href={href} className="flex h-11 items-center gap-3 rounded-control px-3 text-body text-ink-500 hover:bg-sunken">
-                  <Icon size={20} className="text-teal-500" />
+                <Link href={href} className="flex h-11 items-center border-b border-line px-1 text-body text-ink-500 hover:text-teal-500">
                   {long}
                 </Link>
               </li>
