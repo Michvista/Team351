@@ -172,3 +172,28 @@ def test_glossary_matches_readme_and_style():
         assert f"| {x['term']} | {x['plain']} |" in readme, x["term"]
         assert len(re.findall(r"[.!?](\s|$)", x["plain"])) <= 2, x["term"]  # one or two sentences
         assert not re.search(r"[—–]| - |[\U0001F300-\U0001FAFF☀-➿]", x["plain"] + x["term"]), x["term"]
+
+
+# 2025 watch lists
+def test_watch_lists_only_hold_regions_getting_worse(ew):
+    w = ew["watch"]
+    assert all(e["next"] > e["now"] and e["change"] > 0 for e in w["wait_rise"])
+    assert all(e["next"] < e["now"] and e["change"] < 0 for e in w["ed_fall"])
+    assert [e["change"] for e in w["wait_rise"]] == sorted((e["change"] for e in w["wait_rise"]), reverse=True)
+    assert [e["change"] for e in w["ed_fall"]] == sorted(e["change"] for e in w["ed_fall"])
+
+
+def test_watch_sentences_are_plain(ew):
+    import re
+    for e in ew["watch"]["wait_rise"] + ew["watch"]["ed_fall"]:
+        s = e["sentence"]
+        assert s.startswith(("Mainly because", "No single input")) and s.endswith(".")
+        assert "_" not in s and not re.search(r"[—–]| - ", s)
+
+
+def test_every_feature_has_a_plain_phrase(d):
+    df = early_warning.frame(d)
+    row = df[df.year == 2024].iloc[0].copy()
+    row["log_spend"] = np.log(row["health_spend_per_capita_usd"])
+    for f in dict.fromkeys(early_warning.GROUP[c] for c in early_warning.FEATURES):
+        assert early_warning.plain_reason(f, row)

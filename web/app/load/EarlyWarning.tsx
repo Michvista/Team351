@@ -1,48 +1,22 @@
 import { Callout } from '@/components/ui/Callout'
 import { Gloss } from '@/components/ui/Gloss'
-import { ChartFrame } from '@/components/ui/ChartFrame'
+import { WatchLists } from '@/components/WatchLists'
 import { Formula } from '@/components/ui/Formula'
 import { Term } from '@/components/ui/Term'
 import { num, signed } from '@/lib/format'
 import type { EarlyWarningData } from '@/lib/types'
 
-export function EarlyWarning({ ew }: { ew: EarlyWarningData }) {
+export function EarlyWarning({ ew, limit }: { ew: EarlyWarningData; limit?: number }) {
   const mc = ew.model_card
   const fixed = (k: 'wait' | 'ed') => mc[k].designs.find((d) => d.label === 'Fixed split')!
-  const top = ew.regions.slice(0, 12)
   return (
     <div className="space-y-6">
       <Callout tone={mc.wait.beats_persistence ? 'teal' : 'coral'} title={mc.wait.beats_persistence ? 'The model beats the simple baseline when it has seen a calm year' : 'The model did not beat the simple baseline'}>
         Tested on 2024 after training on every earlier year, the <Gloss k="boosting">early warning model</Gloss> missed waits by {num(mc.wait.mae.boosted, 2)} weeks on average against {num(mc.wait.mae.persistence, 2)} for &ldquo;next year equals this year&rdquo;, the <Gloss k="persistence">persistence baseline</Gloss> ({num(mc.wait.improvement_vs_persistence * 100, 0)}% better), and ED by {num(mc.ed.mae.boosted, 2)} points against {num(mc.ed.mae.persistence, 2)}.
         Trained only on the shock years 2020 to 2022 and tested on 2023 and 2024, it loses ({num(fixed('wait').mae.boosted, 2)} against {num(fixed('wait').mae.persistence, 2)} weeks): it never saw a calm year. Both results are in the model card. It is still a watch list, not a promise.
       </Callout>
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <ChartFrame title="Which regions do the strain signals point to for 2025?" subtitle="Top 12 of 212 regions, ranked by projected change in wait and ED relative to every other region.">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-small">
-              <thead className="border-b-2 border-ink-500 bg-paper text-left text-ink-500">
-                <tr>
-                  <th scope="col" className="px-3 py-2 font-semibold">#</th>
-                  <th scope="col" className="px-3 py-2 font-semibold">Region</th>
-                  <th scope="col" className="px-3 py-2 text-right font-semibold">Wait 2024 to 2025</th>
-                  <th scope="col" className="px-3 py-2 text-right font-semibold">ED 2024 to 2025</th>
-                  <th scope="col" className="px-3 py-2 font-semibold"><Gloss k="shap">Main signals</Gloss></th>
-                </tr>
-              </thead>
-              <tbody>
-                {top.map((r, i) => (
-                  <tr key={r.id} className="border-b border-line">
-                    <td className="px-3 py-2 font-mono tnum text-slate-500">{r.rank}</td>
-                    <td className="px-3 py-2"><a href={`/brief/${r.iso3.toLowerCase()}/`} className="hover:underline">{r.name}</a></td>
-                    <td className="whitespace-nowrap px-3 py-2 text-right font-mono tnum">{num(r.wait_2024, 1)} <span className="text-slate-500">to</span> {num(r.wait_2025, 1)}</td>
-                    <td className="whitespace-nowrap px-3 py-2 text-right font-mono tnum">{num(r.ed_2024, 1)} <span className="text-slate-500">to</span> {num(r.ed_2025, 1)}</td>
-                    <td className="px-3 py-2 text-foot text-slate-700">{r.drivers.map((d) => d.feature).join(', ') || 'None stand out'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </ChartFrame>
+      <WatchLists ew={ew} limit={limit} />
+      <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
         <section className="border-t-2 border-ink-500 pt-4">
           <h3 className="text-h3">Model card: average error on held out years</h3>
           <p className="mt-1 text-small text-slate-500">{mc.validation}</p>

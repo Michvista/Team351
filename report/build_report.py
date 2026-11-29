@@ -159,7 +159,7 @@ def context() -> dict:
         factors=ws["factors"], footprint_gbr=footprint_gbr, new_beds=new_beds, new_bed_days=new_bed_days,
         footprint_new=footprint_new, retain_eg=retain_eg, k=k, mc=mc, design=design, status_counts=status_counts,
         group_of=group_of, rec=rec, rec_group=rec_group, stab=stab, answers=answers, matches=matches, misses=misses,
-        gbr_fr=fr_c["GBR"], top_risk=ew["regions"][:10], charts="charts", gbr_wait=g_sim["wait"],
+        gbr_fr=fr_c["GBR"], top_risk=ew["regions"][:10], watch=ew["watch"], charts="charts", gbr_wait=g_sim["wait"],
         robust_text=", ".join(num(x["r"], 2) for x in fr["robustness"]),
         # Avoidable share without Japan and South Korea, whose long stays include long term care.
         share_ex=sum(c["avoidable_bed_days"] for c in ws["countries"] if c["iso3"] not in ("JPN", "KOR"))

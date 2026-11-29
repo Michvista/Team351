@@ -50,10 +50,12 @@ export interface LoadData {
 export interface ModelDesign { label: string; mae: { persistence: number; linear: number; boosted: number }; best: string; beats_persistence: boolean; improvement_vs_persistence: number; train_rows: number; test_rows: number; train_targets: string; test_targets: string }
 export interface ModelScore extends Omit<ModelDesign, 'label'> { holdout_2024: { id: string; actual: number; persistence: number; model: number }[]; designs: ModelDesign[] }
 export interface ModelChecks { shap_additivity_max_error: number; train_target_years: number[]; test_target_years: number[]; no_overlap: boolean; deterministic: boolean; forecasts_finite: boolean; expected_value: number }
+export interface WatchEntry { id: string; name: string; iso3: Iso3; now: number; next: number; change: number; driver: string | null; sentence: string }
 export interface EarlyWarningData {
   model_card: { model: string; rows: string; features: string[]; validation: string; wait: ModelScore; ed: ModelScore; explain: string; seed: number }
   importance: Record<'wait' | 'ed', { feature: string; value: number }[]>
   checks: Record<'wait' | 'ed', ModelChecks>
+  watch: { year: number; wait_rise: WatchEntry[]; ed_fall: WatchEntry[] }
   regions: { id: string; name: string; iso3: Iso3; rank: number; wait_2024: number; wait_2025: number; ed_2024: number; ed_2025: number; drivers: { feature: string; push: number }[] }[]
 }
 

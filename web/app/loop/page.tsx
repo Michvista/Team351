@@ -53,7 +53,7 @@ export default function LoopPage() {
         <ChartFrame
           title="What share of each system's doctors trained abroad?"
           subtitle={`Practising doctors trained abroad, ${rec.year}, population weighted across regions. Levels only: the share moved ${num(rec.mean_abs_change_2019_2024, 2)} points on average between 2019 and 2024.`}
-          note={<Callout tone="amber" title="Recruit ethically, train locally">Refilling posts by importing staff moves the shortage to countries that can least afford it. Because the share barely changes over time, these figures describe each system; they do not show that recruitment drove any recovery.</Callout>}
+          note={<Callout tone="amber" title="Build your own pipeline first; hire from abroad fairly">Train and keep staff locally before recruiting from abroad, and when you do recruit, do it fairly. Because the share barely changes over time, these figures describe each system; they do not show that recruitment drove any recovery.</Callout>}
         >
           <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
             <ul className="space-y-2">

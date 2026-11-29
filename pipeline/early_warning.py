@@ -53,6 +53,40 @@ NAMES = {
 }
 
 
+def plain_reason(feature: str, r) -> str:
+    """One plain clause for a region's top driver. Directions come from the region's own values."""
+    def above(v: float, unit: str, what: str, noun: str, big: float) -> str:
+        if v > 0:
+            return f"{noun} is still {'well ' if v >= big else ''}above its own level before the pandemic"
+        return f"{noun} is now below its own level before the pandemic, and such regions tend to drift back"
+    v = getattr(r, feature)
+    m = {
+        "gap_elective_wait_weeks": lambda: above(v, "weeks", "wait", "its wait", 2),
+        "gap_ed_4hr_pct": lambda: (f"its ED performance is still {'well ' if v <= -5 else ''}below its own level before the pandemic" if v < 0
+                                   else "its ED performance is above its own level before the pandemic, and such regions tend to drift back"),
+        "gap_icu_occupancy_pct": lambda: above(v, "points", "icu", "its intensive care use", 3),
+        "gap_burnout_index": lambda: above(v, "points", "burnout", "staff burnout", 5),
+        "gap_vacancy_rate_pct": lambda: above(v, "points", "vacancy", "its vacancy rate", 2),
+        "elective_wait_weeks": lambda: f"its wait is already {v:.1f} weeks",
+        "ed_4hr_pct": lambda: f"only {v:.1f}% of its ED patients are seen within four hours",
+        "icu_occupancy_pct": lambda: f"its intensive care beds are {v:.1f}% full",
+        "burnout_index": lambda: f"staff burnout stands at {v:.1f} on the index",
+        "vacancy_rate_pct": lambda: f"{v:.1f}% of its funded posts are empty",
+        "d_elective_wait_weeks": lambda: f"its wait {'rose' if v > 0 else 'fell'} by {abs(v):.1f} weeks this year",
+        "d_ed_4hr_pct": lambda: f"its ED performance {'rose' if v > 0 else 'fell'} by {abs(v):.1f} points this year",
+        "d_icu_occupancy_pct": lambda: f"its intensive care use {'rose' if v > 0 else 'fell'} by {abs(v):.1f} points this year",
+        "d_burnout_index": lambda: f"staff burnout {'rose' if v > 0 else 'fell'} by {abs(v):.1f} points this year",
+        "d_vacancy_rate_pct": lambda: f"its vacancy rate {'rose' if v > 0 else 'fell'} by {abs(v):.1f} points this year",
+        "nurses_per_1000": lambda: f"its nurse staffing is {v:.1f} per 1,000 people",
+        "doctors_per_1000": lambda: f"its doctor staffing is {v:.1f} per 1,000 people",
+        "beds_per_1000": lambda: f"its bed supply is {v:.1f} per 1,000 people",
+        "log_spend": lambda: f"its spending is {np.exp(v):,.0f} USD per person",
+        "income_group": lambda: "systems in its income group have tended to move this way",
+        "healthcare_model": lambda: "systems funded the same way have tended to move this way",
+    }
+    return m[feature]()
+
+
 def frame(d: Data) -> pd.DataFrame:
     y = d.year.sort_values(["system_id", "year"]).merge(d.baselines[["system_id", *LEVELS]], on="system_id", suffixes=("", "_base"))
     y["log_spend"] = np.log(y.health_spend_per_capita_usd)
@@ -168,6 +202,23 @@ def build(d: Data) -> dict:
         top = np.argsort(-combined)[:3]
         return [{"feature": NAMES[FEATS[j]], "push": round(float(combined[j]), 3)} for j in top if combined[j] > 0]
 
+    def top_driver(svs: np.ndarray, i: int) -> str | None:
+        j = int(np.argmax(svs[i]))
+        return FEATS[j] if svs[i][j] > 0 else None
+
+    def entry(i: int, r, key: str, svs: np.ndarray) -> dict:
+        cur, nxt = (r.elective_wait_weeks, r.wait_2025) if key == "wait" else (r.ed_4hr_pct, r.ed_2025)
+        f = top_driver(svs, i)
+        return {"id": r.system_code, "name": r.system_name, "iso3": r.iso3,
+                "now": round(float(cur), 2), "next": round(float(nxt), 2), "change": round(float(nxt - cur), 2),
+                "driver": NAMES[f] if f else None,
+                "sentence": f"Mainly because {plain_reason(f, r)}." if f else "No single input stands out."}
+
+    rows = list(now.iterrows())
+    wait_rise = sorted((entry(i, r, "wait", wait_sv) for i, r in rows if r.wait_2025 > r.elective_wait_weeks), key=lambda e: -e["change"])
+    ed_fall = sorted((entry(i, r, "ed", ed_sv) for i, r in rows if r.ed_2025 < r.ed_4hr_pct), key=lambda e: e["change"])
+    watch = {"year": 2025, "wait_rise": wait_rise, "ed_fall": ed_fall}
+
     regions = [{
         "id": r.system_code, "name": r.system_name, "iso3": r.iso3, "rank": int(r.risk_rank),
         "wait_2024": round(float(r.elective_wait_weeks), 1), "wait_2025": round(float(r.wait_2025), 1),
@@ -188,4 +239,5 @@ def build(d: Data) -> dict:
         "importance": importance,
         "checks": checks,
         "regions": sorted(regions, key=lambda r: r["rank"]),
+        "watch": watch,
     }

@@ -19,8 +19,8 @@ export default function LoadPage() {
         lede={<>The <Gloss k="load">Load Index</Gloss> scores accumulated strain, or <Gloss k="allostatic">allostatic load</Gloss>. Each region is measured against its own 2018 to 2019 level on five strains: elective wait, ED shortfall, ICU occupancy, burnout and vacancies. The weights are adjustable; moving any one by 0.1 shifts the top five by two places at most.</>}
       />
       <LoadRanking load={load} />
-      <Section kicker="Early Warning" title="A 2025 watch list, and why it is only a watch list">
-        <EarlyWarning ew={ew} />
+      <Section kicker="Early Warning" title="Who to watch in 2025">
+        <EarlyWarning ew={ew} limit={5} />
       </Section>
       <NextStep href="/frontier/" label="Efficiency Frontier" text="How much care each system delivers for its money, staff and beds." />
     </>

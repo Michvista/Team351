@@ -108,7 +108,7 @@ export function TopBar({ countries }: { countries: Country[] }) {
                     className={cn('group flex h-bar items-center gap-1.5 whitespace-nowrap px-2 text-small transition-colors 2xl:px-3',
                       on ? 'font-medium text-ink-500' : 'text-slate-700 hover:text-ink-500')}
                   >
-                    <Icon size={17} className={cn('transition-colors', on ? 'text-coral-500' : 'text-slate-300 group-hover:text-teal-500')} />
+                    <Icon size={17} className={cn('hidden transition-colors 2xl:inline', on ? 'text-coral-500' : 'text-slate-300 group-hover:text-teal-500')} />
                     {label}
                   </Link>
                   {on ? <motion.span layoutId="nav-underline" className="absolute inset-x-2 bottom-0 h-0.5 bg-ink-500" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}

@@ -35,6 +35,13 @@ export default function BriefPage({ params }: { params: { iso3: string } }) {
   const sim = getData('simulator')
   const sc = sim.countries.find((c) => c.iso3 === iso)!
   const quarters = getData('ledger').quarters
+  // 2025 forecast: regions of this country on either watch list, and the worst one by its place in its list.
+  const ew = getData('early_warning')
+  const nRegions = ew.regions.filter((r) => r.iso3 === iso).length
+  const onWait = ew.watch.wait_rise.map((e, i) => ({ e, pos: i / ew.watch.wait_rise.length, kind: 'wait' as const })).filter((x) => x.e.iso3 === iso)
+  const onEd = ew.watch.ed_fall.map((e, i) => ({ e, pos: i / ew.watch.ed_fall.length, kind: 'ed' as const })).filter((x) => x.e.iso3 === iso)
+  const watched = new Set([...onWait, ...onEd].map((x) => x.e.id))
+  const worst = [...onWait, ...onEd].sort((a, b) => a.pos - b.pos)[0]
 
   const vacRise = Number(rec.vacancy_rise)
   const burnRise = Number(rec.burnout_rise)
@@ -63,7 +70,7 @@ export default function BriefPage({ params }: { params: { iso3: string } }) {
         <PrintButton />
       </div>
       <div className="border border-line bg-surface p-6 sm:p-10 print:border-0 print:p-0">
-        <header className="border-b-2 border-ink-500 pb-5">
+        <header className="border-b-2 border-ink-500 pb-5 print:pb-3">
           <div>
             <p className="flex items-center gap-1.5 text-small text-slate-500"><PulseIcon size={16} className="text-coral-500" />Allostat board brief, 2024</p>
             <h1 className="mt-2 font-display text-h1 text-ink-500">{s.name}</h1>
@@ -71,14 +78,14 @@ export default function BriefPage({ params }: { params: { iso3: string } }) {
           </div>
         </header>
 
-        <dl className="grid grid-cols-2 gap-4 border-b border-line py-5 sm:grid-cols-4 print:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-4 border-b border-line py-5 print:py-3 sm:grid-cols-4 print:grid-cols-4">
           <div><dt className="text-foot text-slate-500">Waiting list</dt><dd className="mt-2"><StatusChip status={s.wait_status} /></dd></div>
           <div><dt className="text-foot text-slate-500">Emergency 4 hour</dt><dd className="mt-2"><StatusChip status={s.ed_status} /></dd></div>
           <div><dt className="text-foot text-slate-500">Accumulated strain</dt><dd className="mt-2 flex items-center gap-2"><TierChip tier={ld.tier} /><span className="font-mono text-foot text-slate-500">#{rank}</span></dd></div>
           <div><dt className="text-foot text-slate-500"><Gloss k="archetypes">Archetype</Gloss></dt><dd className="mt-2 text-small font-semibold text-ink-500">{arch.name}</dd></div>
         </dl>
 
-        <section className="grid gap-6 border-b border-line py-5 sm:grid-cols-[1fr_auto] print:grid-cols-[1fr_auto]">
+        <section className="grid gap-6 border-b border-line py-5 print:py-3 sm:grid-cols-[1fr_auto] print:grid-cols-[1fr_auto]">
           <div>
             <h2 className="font-display text-h2">Three findings</h2>
             <ol className="mt-3 space-y-3">
@@ -93,11 +100,11 @@ export default function BriefPage({ params }: { params: { iso3: string } }) {
           </div>
         </section>
 
-        <section className="py-5">
+        <section className="py-5 print:py-3">
           <h2 className="font-display text-h2">Three actions</h2>
           <ol className="mt-3 border-t border-line">
             {actions.map((a, i) => (
-              <li key={a.title} className="grid gap-1 border-b border-line py-3 text-small print:break-inside-avoid">
+              <li key={a.title} className="grid gap-1 border-b border-line py-3 text-small print:break-inside-avoid print:py-2">
                 <p className="font-semibold text-ink-500">{i + 1}. {a.title}</p>
                 <p className="text-ink-500">{a.text}</p>
                 <p className="text-foot text-slate-500">Measure: {a.measure}</p>
@@ -105,6 +112,17 @@ export default function BriefPage({ params }: { params: { iso3: string } }) {
             ))}
           </ol>
         </section>
+        <section className="border-t border-line py-4 text-small print:break-inside-avoid print:py-2">
+          <h2 className="font-display text-h2">2025 forecast</h2>
+          {worst ? (
+            <p className="mt-2 text-slate-700">
+              {watched.size} of its {nRegions} regions {watched.size === 1 ? 'is' : 'are'} forecast to get worse on waits or ED in 2025. The most at risk is {worst.e.name}: {worst.kind === 'wait'
+                ? <>its wait is forecast to rise by {num(worst.e.change, 2)} weeks, from {num(worst.e.now, 1)} to {num(worst.e.next, 1)}.</>
+                : <>its ED performance is forecast to fall by {num(-worst.e.change, 2)} points, from {num(worst.e.now, 1)}% to {num(worst.e.next, 1)}%.</>} {worst.e.sentence}
+            </p>
+          ) : <p className="mt-2 text-slate-700">None of its {nRegions} regions is forecast to get worse on waits or ED in 2025.</p>}
+        </section>
+
         <footer className="border-t border-line pt-3 text-foot italic text-muted">
           {SYNTHETIC_NOTICE} Associations, not proof of cause. Formulas are on the Allostat method page.
         </footer>
