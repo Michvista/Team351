@@ -70,6 +70,25 @@ def lead_lag(y: pd.DataFrame) -> list[dict]:
     return out
 
 
+RECOVERY_DRIVERS = {
+    "vacancy_rise": "Rise in vacancy rate, 2019 to 2024", "burnout_rise": "Rise in burnout, 2019 to 2024",
+    "spend_level": "Spend per person in 2024, USD", "beds_change": "Change in beds per 1,000, 2019 to 2024",
+}
+
+
+def recovery_frame(d: Data) -> pd.DataFrame:
+    """One row per country: the share of the 2021 backlog left in 2024 and the four candidate drivers."""
+    cy = d.country_year.pivot(index="iso3", columns="year")
+    W = cy.elective_wait_weeks
+    return pd.DataFrame({
+        "share": (W[2024] - W[2019]) / (W[2021] - W[2019]),
+        "vacancy_rise": cy.vacancy_rate_pct[2024] - cy.vacancy_rate_pct[2019],
+        "burnout_rise": cy.burnout_index[2024] - cy.burnout_index[2019],
+        "spend_level": cy.health_spend_per_capita_usd[2024],
+        "beds_change": cy.beds_per_1000[2024] - cy.beds_per_1000[2019],
+    })
+
+
 def recovery_drivers(d: Data) -> dict:
     """Country level: which changes since 2019 travel with the share of the 2021 backlog still present in 2024."""
     cy = d.country_year.pivot(index="iso3", columns="year")

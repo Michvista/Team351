@@ -7,7 +7,7 @@ import pytest
 
 warnings.filterwarnings("ignore")
 
-from pipeline import early_warning, frontier, ledger, load_index, loop, simulator, waste  # noqa: E402
+from pipeline import early_warning, frontier, ledger, load_index, loop, robustness, simulator, waste  # noqa: E402
 from pipeline.load import load  # noqa: E402
 
 
@@ -167,7 +167,7 @@ def test_glossary_matches_readme_and_style():
     root = Path(__file__).resolve().parents[1]
     g = json.loads((root / "web" / "lib" / "glossary.json").read_text(encoding="utf-8"))
     readme = (root / "README.md").read_text(encoding="utf-8")
-    assert len(g) == 26
+    assert len(g) == 28
     for x in g:
         assert f"| {x['term']} | {x['plain']} |" in readme, x["term"]
         assert len(re.findall(r"[.!?](\s|$)", x["plain"])) <= 2, x["term"]  # one or two sentences
@@ -197,3 +197,88 @@ def test_every_feature_has_a_plain_phrase(d):
     row["log_spend"] = np.log(row["health_spend_per_capita_usd"])
     for f in dict.fromkeys(early_warning.GROUP[c] for c in early_warning.FEATURES):
         assert early_warning.plain_reason(f, row)
+
+
+# Money and the SDG 12 consumption ledger
+@pytest.fixture(scope="session")
+def wst(d):
+    return waste.build(d)
+
+
+def test_uk_cost_range_uses_cited_bed_day_costs(wst):
+    uk = next(c for c in wst["consumption"] if c["iso3"] == "GBR")
+    assert uk["year"] == 2024 and uk["avoidable_bed_days"] == pytest.approx(10_249_168, abs=1)
+    nhs = uk["cost"]["nhs"]
+    assert (nhs["per_day_low"], nhs["per_day_high"]) == (346, 562)
+    assert nhs["low"] == pytest.approx(10_249_168 * 346, abs=1) and nhs["high"] == pytest.approx(10_249_168 * 562, abs=1)
+    assert 3.5e9 < nhs["low"] < 3.6e9 and 5.7e9 < nhs["high"] < 5.8e9
+    assert all(wst["costs"]["uk"][k]["url"].startswith("https://") for k in ("low_source", "high_source"))
+
+
+def test_who_choice_costs_are_lower_bounds_and_missing_when_not_published(wst):
+    c = {x["iso3"]: x for x in wst["consumption"]}
+    assert wst["costs"]["who"]["lower_bound"] and wst["costs"]["who"]["price_year"] == 2010
+    assert c["FRA"]["cost"]["who"] is None and c["EGY"]["cost"]["who"] is None
+    gbr = c["GBR"]["cost"]["who"]
+    assert gbr["per_day_low"] == pytest.approx(586.89) and gbr["per_day_high"] == pytest.approx(791.21)
+    assert all("nhs" not in x["cost"] for x in wst["consumption"] if x["iso3"] != "GBR")
+
+
+def test_consumption_ledger_uk_numbers(wst):
+    uk = next(c for c in wst["consumption"] if c["iso3"] == "GBR")
+    assert uk["hazardous_waste_t"] == pytest.approx(10_249_168 * 0.5 / 1000, abs=0.05)
+    assert uk["co2e_t"] == pytest.approx(10_249_168 * 37.9 / 1000, abs=0.5)
+    assert round(uk["hazardous_waste_t"]) == 5125 and round(uk["co2e_t"]) == 388_443
+    assert uk["beds_worth"] == pytest.approx(10_249_168 / (365 * 0.85), abs=0.5)
+    assert len(wst["consumption"]) == 32
+
+
+# Robustness: is the finding real?
+@pytest.fixture(scope="session")
+def rob(d):
+    return robustness.build(d)
+
+
+def test_robustness_is_deterministic(d, rob):
+    assert robustness.build(d) == rob
+
+
+def test_robustness_correlations_match_the_loop_page(d, rob):
+    drivers = {x["key"]: x["r"] for x in loop.recovery_drivers(d)["correlations"]}
+    r = {c["key"]: c["permutation"]["r"] for c in rob["checks"]}
+    assert r["vacancy_rise"] == pytest.approx(0.46, abs=0.01) and r["burnout_rise"] == pytest.approx(0.36, abs=0.01)
+    assert r["spend_level"] == pytest.approx(-0.20, abs=0.01) and r["beds_change"] == pytest.approx(0.05, abs=0.01)
+    for k, v in r.items():
+        assert drivers[k] == pytest.approx(v, abs=0.01)
+
+
+def test_permutation_p_values(rob):
+    p = {c["key"]: c["permutation"] for c in rob["checks"]}
+    assert p["vacancy_rise"]["n"] == 1000 and p["vacancy_rise"]["p_two_sided"] < 0.05
+    assert p["spend_level"]["p_two_sided"] > 0.05 and p["beds_change"]["p_two_sided"] > 0.05
+    for c in p.values():
+        assert c["p_two_sided"] == pytest.approx((c["as_strong"] + 1) / 1001, abs=1e-4)
+        assert sum(c["null_hist"]) <= 1000
+
+
+def test_bootstrap_intervals_contain_the_estimate(rob):
+    for c in rob["checks"]:
+        assert c["bootstrap"]["lo"] <= c["permutation"]["r"] <= c["bootstrap"]["hi"]
+
+
+def test_direction_waits_lead_burnout(rob):
+    x = rob["direction"]
+    assert x["waits_then_burnout"] == pytest.approx(0.46, abs=0.01) and x["burnout_then_waits"] == pytest.approx(0.18, abs=0.01)
+    assert x["lo"] > 0 and x["lo"] <= x["difference"] <= x["hi"] and x["regions"] == 212
+
+
+def test_leave_one_country_out(rob):
+    x = rob["leave_one_out"]
+    assert len(x["rows"]) == 32 and x["min"] <= 0.463 <= x["max"] and x["all_positive"]
+
+
+def test_carbon_range_uses_both_cited_factors(wst):
+    uk = next(c for c in wst["consumption"] if c["iso3"] == "GBR")
+    carbon = next(f for f in wst["factors"] if f["key"] == "carbon_kg")
+    assert carbon["value"] == 37.9 and any("45 kg" in s["note"] for s in carbon["sources"])
+    assert uk["co2e_t_high"] == pytest.approx(10_249_168 * 45 / 1000, abs=0.5) and uk["co2e_t_high"] > uk["co2e_t"]

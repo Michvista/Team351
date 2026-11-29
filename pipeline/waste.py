@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from .config import ROOT
 from .load import Data
 
 OCCUPANCY = 0.85
@@ -75,6 +76,44 @@ def regions_2024(d: Data, occupancy: float = OCCUPANCY) -> pd.DataFrame:
     return y
 
 
+# Money: cost per bed day as a sourced low to high range. Never a point estimate, never guessed.
+# United Kingdom: NHS figures in pounds. Every other country: WHO-CHOICE 2010 US dollars, which cover the
+# hotel part of a bed day only (staff, capital, food, overheads; no drugs or tests), so they are a lower bound.
+UK_COST = {
+    "currency": "GBP", "low": 346, "high": 562,
+    "low_source": {"name": "NHS Improvement reference costs 2017/18, cost per excess bed day, as reported by Age UK", "year": 2019,
+                   "url": "https://www.ageuk.org.uk/latest-press/articles/2019/december/lack-of-social-care-has-led-to-2.5-million-lost-bed-days-in-the-nhs-between-the-last-election-and-this-one/",
+                   "note": "GBP 346 per excess bed day, 2017/18 prices."},
+    "high_source": {"name": "The King's Fund analysis of NHS England data, reported by LocalGov, Delayed discharge costs rise to 2.7bn", "year": 2026,
+                    "url": "https://www.localgov.co.uk/Delayed-discharge-costs-rise-to-2.7bn/64637",
+                    "note": "GBP 562 per occupied bed day, 2025/26."},
+}
+WHO_COST = {
+    "currency": "USD", "price_year": 2010, "lower_bound": True,
+    "source": {"name": "WHO-CHOICE estimates of cost for inpatient and outpatient health service delivery (Stenberg et al. 2018, Cost Effectiveness and Resource Allocation 16:11)",
+               "year": 2018, "url": "https://cdn.who.int/media/docs/default-source/health-economics/who-choice-estimates-of-cost-for-inpatient-and-outpatient-health-service-delivery.pdf",
+               "note": "Cost per bed day, 2010 US dollars, model prediction; low is a primary hospital, high a tertiary hospital. Hotel component only, so a lower bound."},
+}
+WHO_TABLE = ROOT / "data" / "reference" / "who_choice_bed_day_2010usd.csv"
+CARBON_KG, WASTE_HI_KG, WASTE_OTHER_KG = 37.9, 0.5, 0.2  # the sourced factors in FACTORS above
+CARBON_KG_HIGH = 45.0  # Prasad et al. 2022, acute care unit, the high end of the carbon range in FACTORS
+
+
+def cost_range(iso3: str, bed_days: float, who: pd.DataFrame) -> dict:
+    """Cost of avoidable bed days. UK in GBP from NHS figures, with the WHO-CHOICE lower bound alongside."""
+    w = who.loc[iso3]
+    who_part = None
+    if pd.notna(w.primary_usd_2010):
+        who_part = {"currency": "USD", "price_year": 2010, "lower_bound": True,
+                    "low": round(bed_days * w.primary_usd_2010), "high": round(bed_days * w.tertiary_usd_2010),
+                    "per_day_low": float(w.primary_usd_2010), "per_day_high": float(w.tertiary_usd_2010)}
+    out = {"who": who_part}
+    if iso3 == "GBR":
+        out["nhs"] = {"currency": "GBP", "low": round(bed_days * UK_COST["low"]), "high": round(bed_days * UK_COST["high"]),
+                      "per_day_low": UK_COST["low"], "per_day_high": UK_COST["high"]}
+    return out
+
+
 def build(d: Data) -> dict:
     y = regions_2024(d)
     sums = ["beds", "admissions", "total_bed_days", "avoidable_readmissions", "readmission_bed_days", "excess_stay_bed_days", "avoidable_bed_days"]
@@ -93,10 +132,25 @@ def build(d: Data) -> dict:
             "peer_los": round(float(p25_los[r.income_group]), 2),
             "flag": FLAGGED.get(r.iso3),
         })
+    who = pd.read_csv(WHO_TABLE).set_index("iso3")
+    # SDG 12 consumption ledger: what each country's avoidable bed days consume and cost, 2024, 85% occupancy.
+    consumption = []
+    for c_ in countries:
+        bd = c_["avoidable_bed_days"]
+        waste_kg = WASTE_HI_KG if c_["income_group"] == "High income" else WASTE_OTHER_KG
+        consumption.append({
+            "iso3": c_["iso3"], "name": c_["name"], "year": 2024, "avoidable_bed_days": bd,
+            "beds_worth": round(bd / (365 * OCCUPANCY)),
+            "hazardous_waste_t": round(bd * waste_kg / 1000, 1),
+            "co2e_t": round(bd * CARBON_KG / 1000), "co2e_t_high": round(bd * CARBON_KG_HIGH / 1000),
+            "cost": cost_range(c_["iso3"], bd, who),
+        })
     peers = (y.groupby("income_group")[["readmission_30d_pct_p25", "avg_length_of_stay_days_p25"]].first().round(2)
                .rename(columns={"readmission_30d_pct_p25": "readmission_p25", "avg_length_of_stay_days_p25": "los_p25"}))
     return {
         "year": 2024, "occupancy_default": OCCUPANCY, "factors": FACTORS,
         "peer_benchmarks": [{"income_group": g, **v} for g, v in peers.to_dict("index").items()],
         "countries": sorted(countries, key=lambda x: -x["avoidable_bed_days"]),
+        "costs": {"uk": UK_COST, "who": WHO_COST},
+        "consumption": sorted(consumption, key=lambda x: -x["avoidable_bed_days"]),
     }

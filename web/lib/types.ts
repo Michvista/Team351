@@ -83,10 +83,32 @@ export interface WasteCountry {
   iso3: Iso3; name: string; income_group: string; beds: number; admissions: number; total_bed_days: number
   readmission_bed_days: number; excess_stay_bed_days: number; avoidable_bed_days: number; avoidable_share: number; peer_los: number; flag: string | null
 }
+export interface CostSource { name: string; year: number; url: string; note: string }
+export interface CostRange { currency: 'GBP' | 'USD'; low: number; high: number; per_day_low: number; per_day_high: number; price_year?: number; lower_bound?: boolean }
+export interface ConsumptionRow {
+  iso3: Iso3; name: string; year: number; avoidable_bed_days: number; beds_worth: number
+  hazardous_waste_t: number; co2e_t: number; co2e_t_high: number; cost: { who: CostRange | null; nhs?: CostRange }
+}
 export interface WasteData {
   year: number; occupancy_default: number; factors: Factor[]
   peer_benchmarks: { income_group: string; readmission_p25: number; los_p25: number }[]
   countries: WasteCountry[]
+  costs: {
+    uk: { currency: 'GBP'; low: number; high: number; low_source: CostSource; high_source: CostSource }
+    who: { currency: 'USD'; price_year: number; lower_bound: boolean; source: CostSource }
+  }
+  consumption: ConsumptionRow[]
+}
+
+export interface RobustCheck {
+  key: string; label: string; placebo: boolean
+  permutation: { r: number; p_two_sided: number; p_one_sided: number; as_strong: number; n: number; null_hist: number[]; null_edges: number[] }
+  bootstrap: { lo: number; hi: number; excludes_zero: boolean; n: number }
+}
+export interface RobustnessData {
+  countries: number; seed: number; checks: RobustCheck[]
+  direction: { waits_then_burnout: number; burnout_then_waits: number; difference: number; lo: number; hi: number; excludes_zero: boolean; pairs: number; regions: number; n: number }
+  leave_one_out: { min: number; min_without: string; max: number; max_without: string; all_positive: boolean; rows: { iso3: Iso3; name: string; r: number }[] }
 }
 
 export interface ArchetypeGroup { id: number; name: string; prescription: string; members: Iso3[]; profile: Record<string, number>; means: Record<string, number> }
@@ -150,4 +172,5 @@ export interface BriefData {
 export interface DataFiles {
   summary: SummaryData; ledger: LedgerData; loop: LoopData; load: LoadData; early_warning: EarlyWarningData
   frontier: FrontierData; waste: WasteData; archetypes: ArchetypesData; simulator: SimulatorData; brief_answers: BriefData
+  robustness: RobustnessData
 }

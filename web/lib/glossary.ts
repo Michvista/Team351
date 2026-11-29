@@ -4,7 +4,7 @@ import data from './glossary.json'
 export type GlossKey =
   | 'ed4hr' | 'elective' | 'icu' | 'baseline' | 'region' | 'bedday' | 'avoidable' | 'r' | 'within' | 'leadlag'
   | 'fixed' | 'coef' | 'p' | 'interval' | 'triangle' | 'allostatic' | 'load' | 'dea' | 'slack' | 'boosting'
-  | 'persistence' | 'shap' | 'archetypes' | 'synthetic' | 'sdg12' | 'retain'
+  | 'persistence' | 'shap' | 'archetypes' | 'synthetic' | 'sdg12' | 'retain' | 'permutation' | 'bootstrap'
 export interface GlossEntry { key: GlossKey; term: string; plain: string; page: string }
 
 export const GLOSSARY = data as GlossEntry[]

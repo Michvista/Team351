@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CloseIcon, MenuIcon, PulseIcon, SearchIcon } from '@/components/icons'
 import { cn } from '@/lib/cn'
-import { NAV } from './nav'
+import { DEEPER, NAV } from './nav'
 import { GuideButton } from '@/components/guide/Guide'
 
 type Country = { iso3: string; name: string }
@@ -76,6 +76,46 @@ function CountrySearch({ countries, onGo }: { countries: Country[]; onGo?: () =>
   )
 }
 
+function Deeper({ path }: { path: string | null }) {
+  const [open, setOpen] = useState(false)
+  const wrap = useRef<HTMLLIElement>(null)
+  const id = useId()
+  const on = DEEPER.some((d) => path?.startsWith(d.href.replace(/\/$/, '')))
+  useEffect(() => setOpen(false), [path])
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onDown = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown) }
+  }, [open])
+  return (
+    <li ref={wrap} className="relative">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
+        className={cn('flex h-bar items-center gap-1.5 whitespace-nowrap px-2 text-small transition-colors 2xl:px-3', on ? 'font-medium text-ink-500' : 'text-slate-700 hover:text-ink-500')}>
+        Deeper analysis
+        <span aria-hidden className={cn('font-mono text-[11px] transition-transform', open ? 'rotate-90' : '')}>&#9656;</span>
+      </button>
+      {on ? <motion.span layoutId="nav-underline" className="absolute inset-x-2 bottom-0 h-0.5 bg-ink-500" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
+      {open ? (
+        <ul id={id} className="absolute right-0 top-full z-40 w-72 border border-line bg-surface py-1">
+          {DEEPER.map(({ href, long, Icon }) => {
+            const here = path?.startsWith(href.replace(/\/$/, ''))
+            return (
+              <li key={href}>
+                <Link href={href} aria-current={here ? 'page' : undefined} className={cn('flex h-11 items-center gap-3 px-3 text-small hover:bg-sunken', here ? 'font-medium text-ink-500' : 'text-slate-700')}>
+                  <Icon size={18} className={here ? 'text-coral-500' : 'text-teal-500'} />{long}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
+    </li>
+  )
+}
+
 export function TopBar({ countries }: { countries: Country[] }) {
   const path = usePathname()
   const [menu, setMenu] = useState(false)
@@ -115,6 +155,7 @@ export function TopBar({ countries }: { countries: Country[] }) {
                 </li>
               )
             })}
+            <Deeper path={path} />
           </ul>
         </nav>
         <div className="ml-auto hidden items-center gap-2 xl:flex">
@@ -136,11 +177,23 @@ export function TopBar({ countries }: { countries: Country[] }) {
       {menu ? (
         <div id="mobile-menu" ref={sheet} className="border-t border-line bg-paper px-4 pb-6 pt-4 xl:hidden">
           <CountrySearch countries={countries} onGo={() => setMenu(false)} />
-          <ul className="mt-4 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+          <p className="mt-5 text-foot font-semibold uppercase tracking-[0.08em] text-slate-500">Start here</p>
+          <ul className="mt-1 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
             {NAV.map(({ href, long, Icon }) => (
               <li key={href}>
                 <Link href={href} className="flex h-12 items-center gap-3 border-b border-line px-1 text-body text-ink-500 hover:text-teal-500">
                   <Icon size={20} className="text-teal-500" />
+                  {long}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 text-foot font-semibold uppercase tracking-[0.08em] text-slate-500">Deeper analysis</p>
+          <ul className="mt-1 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+            {DEEPER.map(({ href, long, Icon }) => (
+              <li key={href}>
+                <Link href={href} className="flex h-12 items-center gap-3 border-b border-line px-1 text-small text-slate-700 hover:text-teal-500">
+                  <Icon size={18} className="text-slate-500" />
                   {long}
                 </Link>
               </li>

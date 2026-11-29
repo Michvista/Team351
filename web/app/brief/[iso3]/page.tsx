@@ -8,6 +8,7 @@ import { Sparkline } from '@/components/charts/Sparkline'
 import { getData } from '@/lib/data'
 import { big, num, share } from '@/lib/format'
 import { PrintButton } from './PrintButton'
+import { ConsumptionLedger } from '@/components/ConsumptionLedger'
 
 export const dynamicParams = false
 export function generateStaticParams() {
@@ -30,6 +31,7 @@ export default function BriefPage({ params }: { params: { iso3: string } }) {
   const fr = getData('frontier').countries.find((c) => c.iso3 === iso)!
   const waste = getData('waste')
   const ws = waste.countries.find((c) => c.iso3 === iso)!
+  const use = waste.consumption.find((c) => c.iso3 === iso)!
   const arch = getData('archetypes').groups.find((g) => g.members.includes(iso))!
   const rec = getData('loop').recovery.points.find((p) => p.iso3 === iso)!
   const sim = getData('simulator')
@@ -64,7 +66,7 @@ export default function BriefPage({ params }: { params: { iso3: string } }) {
   ]
 
   return (
-    <article className="mx-auto max-w-[820px] py-10 print:max-w-none print:py-0">
+    <article className="mx-auto max-w-[820px] py-10 print:max-w-none print:py-0 print:[zoom:0.86]">
       <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-small font-medium text-teal-500">Board brief</p>
         <PrintButton />
@@ -112,6 +114,8 @@ export default function BriefPage({ params }: { params: { iso3: string } }) {
             ))}
           </ol>
         </section>
+        <ConsumptionLedger row={use} w={waste} compact className="print:break-inside-avoid print:py-2" />
+
         <section className="border-t border-line py-4 text-small print:break-inside-avoid print:py-2">
           <h2 className="font-display text-h2">2025 forecast</h2>
           {worst ? (

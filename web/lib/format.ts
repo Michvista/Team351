@@ -24,3 +24,12 @@ export function big(v: number): string {
   if (a >= 1e4) return `${num(v / 1e3, 0)} thousand`
   return num(v, 0)
 }
+
+/** Money in words: GBP 3.5bn, USD 412m. Rounded to one decimal place for billions and whole millions below. */
+export function money(v: number, currency: 'GBP' | 'USD'): string {
+  const sym = currency === 'GBP' ? '£' : 'US$'
+  if (v >= 1e9) return `${sym}${num(v / 1e9, 1)}bn`
+  if (v >= 1e6) return `${sym}${num(v / 1e6, 0)}m`
+  return `${sym}${num(v / 1e3, 0)}k`
+}
+export const moneyRange = (r: { low: number; high: number; currency: 'GBP' | 'USD' }) => `${money(r.low, r.currency)} to ${money(r.high, r.currency)}`

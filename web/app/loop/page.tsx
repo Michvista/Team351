@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { Gloss } from '@/components/ui/Gloss'
 import { NextStep, PageHeader, Section } from '@/components/layout/PageHeader'
@@ -42,6 +43,7 @@ export default function LoopPage() {
         >
           <CorrBars rows={rc.map((c) => ({ label: c.label, r: c.r }))} highlight={(r) => Math.abs(r.r) >= 0.3} />
         </ChartFrame>
+        <p className="mt-4 max-w-3xl text-small text-slate-700">Could this be chance, or one country? <Link href="/robustness/" className="link font-medium">Is the finding real?</Link> runs five checks: a permutation test, bootstrap intervals, the direction of the lead and lag, leaving each country out, and a placebo on spend and beds.</p>
       </Section>
 
       <Section kicker="Workforce" title="Regions with more empty posts reported more burnout">
@@ -111,7 +113,7 @@ export default function LoopPage() {
         </div>
       </Section>
 
-      <NextStep href="/simulate/" label="Retain vs Buy" text="Apply these estimates to any system: refill posts or add beds." />
+      <NextStep href="/robustness/" label="Is the finding real?" text="Five checks on whether the staff finding could be chance or one country." />
     </>
   )
 }

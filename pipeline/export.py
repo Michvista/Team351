@@ -14,7 +14,7 @@ import warnings
 
 import numpy as np
 
-from . import archetypes, brief, early_warning, frontier, ledger, load_index, loop, simulator, validation, waste
+from . import archetypes, brief, early_warning, frontier, ledger, load_index, loop, robustness, simulator, validation, waste
 from .config import ROOT, SEED, WEB_DATA
 from .load import load, write_processed
 
@@ -70,7 +70,7 @@ def main() -> int:
     d = load()
     write_processed(d)
     out = {"brief": brief.build(d), "ledger": ledger.build(d), "loop": loop.build(d), "load": load_index.build(d),
-           "frontier": frontier.build(d), "waste": waste.build(d), "early_warning": early_warning.build(d)}
+           "frontier": frontier.build(d), "waste": waste.build(d), "early_warning": early_warning.build(d), "robustness": robustness.build(d)}
     out["archetypes"] = archetypes.build(d, out["ledger"], out["load"], out["frontier"])
     out["simulator"] = simulator.build(d, out["loop"])
     out["summary"] = summary(d, out)

@@ -14,4 +14,4 @@ export const getData = cache(<K extends keyof DataFiles>(name: K): DataFiles[K] 
   return JSON.parse(readFileSync(file, 'utf-8')) as DataFiles[K]
 })
 
-export const DATA_FILES: (keyof DataFiles)[] = ['summary', 'ledger', 'loop', 'load', 'early_warning', 'frontier', 'waste', 'archetypes', 'simulator', 'brief_answers']
+export const DATA_FILES: (keyof DataFiles)[] = ['summary', 'ledger', 'loop', 'load', 'early_warning', 'frontier', 'waste', 'archetypes', 'simulator', 'brief_answers', 'robustness']

@@ -9,6 +9,43 @@ A health system command centre that measures how much strain each system carried
 - Demo video: _add the link after upload_
 - Team 351, 10Alytics Global Data Hackathon 2026, Track 1: Health (Healthcare Capacity, Supplies and Waste, SDG 12)
 
+## Start here
+
+The front page opens with three steps. Everything else sits under "Deeper analysis" in the menu.
+
+1. **ICU recovered, emergency care did not.** [Shock Ledger](https://team351-allostat.vercel.app/ledger/).
+2. **Staff explain why.** [The Loop](https://team351-allostat.vercel.app/loop/), then [Is the finding real?](https://team351-allostat.vercel.app/robustness/).
+3. **Retain before you buy, and what it saves.** [Retain vs Buy](https://team351-allostat.vercel.app/simulate/) and the SDG 12 consumption ledger on the front page.
+
+## SDG 12 consumption ledger and cost
+
+Every avoidable bed day consumes staff time, energy, linen and supplies and produces waste. Keeping staff shortens stays, so the same system serves more patients while consuming less. The front page and every country brief show, for 2024 at 85% occupancy: avoidable bed days, beds' worth, hazardous waste, carbon and cost.
+
+United Kingdom, 2024: 10,249,168 avoidable bed days, 33,035 beds' worth, 5,125 t of hazardous waste, 388,443 t CO2e (461,213 t at the high factor), and **GBP 3.5bn to GBP 5.8bn** a year.
+
+| Factor | Low | High | Sources |
+| :-- | :-- | :-- | :-- |
+| UK cost per bed day | GBP 346 (2017/18 prices) | GBP 562 (2025/26) | Low: NHS Improvement reference costs 2017/18, cost per excess bed day, as reported by [Age UK, December 2019](https://www.ageuk.org.uk/latest-press/articles/2019/december/lack-of-social-care-has-led-to-2.5-million-lost-bed-days-in-the-nhs-between-the-last-election-and-this-one/). High: The King's Fund analysis reported by [LocalGov, "Delayed discharge costs rise to 2.7bn"](https://www.localgov.co.uk/Delayed-discharge-costs-rise-to-2.7bn/64637). |
+| Other countries, cost per bed day | Primary hospital | Tertiary hospital | [WHO-CHOICE](https://cdn.who.int/media/docs/default-source/health-economics/who-choice-estimates-of-cost-for-inpatient-and-outpatient-health-service-delivery.pdf) (Stenberg et al. 2018), 2010 US dollars, hotel costs only, so a **lower bound**. France and Egypt are not published. Extracted to `data/reference/who_choice_bed_day_2010usd.csv` by `pipeline/who_choice.py`. |
+| Carbon per bed day | 37.9 kg CO2e | 45 kg CO2e | BMJ Innovations 2024 (English acute trust); Prasad et al. 2022 (US acute care unit). |
+| Hazardous waste per bed day | 0.2 kg (lower income) | 0.5 kg (high income) | WHO fact sheet, Health care waste, 2024. |
+
+Prices are not adjusted to 2024. As a cross check, WHO-CHOICE gives the UK USD 587 to USD 791 per bed day in 2010 prices, or USD 6.0bn to USD 8.1bn for the same bed days.
+
+## Robustness: is the finding real?
+
+The [robustness page](https://team351-allostat.vercel.app/robustness/) and `pipeline/robustness.py` test the country level finding that recovery tracked the rise in vacancies (r = 0.46, 32 countries). Fixed seed 42, so every number repeats.
+
+| Check | Result | Passes? |
+| :-- | :-- | :-- |
+| a. Permutation, 1,000 shuffles of each measure across countries | Vacancy: 12 of 1,000 as strong, p = 0.013 (one sided 0.009). Burnout: p = 0.070 (one sided 0.027). | Yes for vacancy |
+| b. Bootstrap 95% intervals, 2,000 redraws of countries | Vacancy 0.46 (minus 0.16 to 0.75); burnout 0.36 (minus 0.41 to 0.75); spend minus 0.20 (minus 0.57 to 0.04); beds 0.05 (minus 0.18 to 0.37). | **No.** Every interval crosses zero. The direction is clear; the size is not. |
+| c. Direction, 1,060 region year pairs, regions redrawn 2,000 times | Waits then burnout 0.46; burnout then waits 0.18; difference 0.28 (0.20 to 0.35). | Yes. Waits come first. |
+| d. Leave one country out, 32 runs | Vacancy r ranges from 0.15 (without the UK) to 0.55 (without Sweden). Never negative. | Yes |
+| e. Placebo on spend and beds | Spend p = 0.309, beds p = 0.751. | Yes, neither passes |
+
+The data is synthetic, so these checks show the pattern is consistent and not driven by one country or by chance. They cannot prove cause. On real data, this page is the first thing a health board should rerun.
+
 ## Key terms in plain words
 
 | Term | Plain meaning |
@@ -39,6 +76,8 @@ A health system command centre that measures how much strain each system carried
 | Synthetic data | Data made up for the hackathon. Country names are real, but every performance, staff and spending figure is simulated. |
 | SDG 12 | The United Nations goal on responsible consumption and production. Here it means getting more care from what is already paid for before buying more. |
 | Retain vs Buy | The choice between keeping and refilling staff posts and buying new beds. The simulator compares the two side by side. |
+| Permutation test | Shuffling one measure between countries many times to see how strong a link chance alone produces. If the real link beats nearly all the shuffles, chance is an unlikely explanation. |
+| Bootstrap interval | Redrawing the countries at random, with repeats, thousands of times and recomputing the result each time. The middle 95% of those results is the interval. |
 
 The same definitions appear in the app at [/glossary](https://team351-allostat.vercel.app/glossary/) and as info tooltips where each term first appears.
 
@@ -70,6 +109,7 @@ data/
   DATA_DICTIONARY.md      the organisers' dictionary
   raw/                    the five CSVs exactly as supplied
   processed/              panel_region_quarter, panel_region_year, country_year, baselines
+  reference/              WHO-CHOICE cost per bed day by country, 2010 US dollars
 notebooks/
   allostat_analysis.ipynb the whole analysis, top to bottom, with outputs
 pipeline/
@@ -79,7 +119,9 @@ pipeline/
   loop.py                 M2 The Loop (within region links, lead and lag, fixed effects)
   load_index.py           M3 Allostatic Load Index
   frontier.py             M4 Efficiency Frontier (DEA with linprog)
-  waste.py                M5 Hidden Waste ledger and footprint factors with sources
+  waste.py                M5 Hidden Waste ledger, footprint factors and cost ranges with sources
+  who_choice.py           extracts the WHO-CHOICE cost table from its published PDF
+  robustness.py           Is the finding real? permutation, bootstrap, direction, leave one out, placebo
   early_warning.py        M6 Early Warning (gradient boosting, SHAP)
   archetypes.py           M7 Archetypes (KMeans)
   simulator.py            M8 Retain vs Buy coefficients
@@ -135,13 +177,13 @@ jupyter notebook notebooks/allostat_analysis.ipynb
 
 `pipeline.export` exits with an error if any validation check fails or the JSON passes 1.5 MB. Random seeds are fixed, so a rerun gives the same numbers.
 
-Run the automated tests (17, about 20 seconds):
+Run the automated tests (34, about 20 seconds):
 
 ```bash
 python -m pytest -q tests
 ```
 
-They check the joins, the resilience triangle on a hand made series, DEA on a toy case, the waste arithmetic by hand, and the early warning model: no leakage between training and test years, SHAP values that add up exactly to each forecast, repeatable results, and an honest comparison with "next year equals this year".
+They check the joins, the resilience triangle on a hand made series, DEA on a toy case, the waste arithmetic by hand, and the early warning model: no leakage between training and test years, SHAP values that add up exactly to each forecast, repeatable results, and an honest comparison with "next year equals this year". Newer tests check the cost range against the cited bed day costs, the consumption ledger, and every robustness number: the permutation p values, the intervals, the direction test and the leave one out range, plus that the checks repeat exactly.
 
 ## Build the report
 
@@ -187,6 +229,7 @@ npm run build      # static site in web/out
 | M6 Early Warning | HistGradientBoostingRegressor against a linear model and persistence, time split validation, SHAP explanations. |
 | M7 Archetypes | KMeans on seven standardised country features, silhouette scores for k = 3 to 6. |
 | M8 Retain vs Buy | M2 coefficients with 90% ranges, footprint of new beds. |
+| Robustness | Permutation test, bootstrap intervals, direction test, leave one country out and placebo on the recovery correlations. |
 | M9 Validation | Row counts, second route to every headline number from raw files, stability checks. |
 
 Formulas, assumptions and the full validation log are on the app's Method page.
@@ -198,7 +241,8 @@ The raw tables and their dictionary are in `data/`. Processed tables are in `dat
 ## Limitations
 
 - Every figure is simulated; patterns show how the scenario was built.
-- All relationships are associations, not proof of cause.
+- All relationships are associations, not proof of cause. With 32 countries, the bootstrap intervals for the recovery correlations all cross zero.
+- Costs per bed day come from different years than the simulated 2024 bed days and are not inflation adjusted. WHO-CHOICE figures are 2010 model estimates and lower bounds.
 - Disease rates are crude, except diabetes; older countries look sicker.
 - Readmissions stand in for failed or unsafe stays; there is no infection or hygiene data.
 - There are no supply or waste columns; Hidden Waste uses stated formulas and published footprint factors.

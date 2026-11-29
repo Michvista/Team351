@@ -7,6 +7,7 @@ import { SYNTHETIC_NOTICE } from '@/components/ui/ChartFrame'
 import { getData } from '@/lib/data'
 import { corr, num, share } from '@/lib/format'
 import { loopLabels } from '@/lib/loopLabels'
+import { ConsumptionLedger } from '@/components/ConsumptionLedger'
 
 export default function FrontDoor() {
   const s = getData('summary')
@@ -17,6 +18,20 @@ export default function FrontDoor() {
   const worseName = worse.length === 1 ? s.countries.find((c) => c.iso3 === worse[0])?.name : `${worse.length} systems`
   const lag = loop.lead_lag.find((x) => x.key === 'queue_to_burnout')!
   const rc = Object.fromEntries(loop.recovery.correlations.map((c) => [c.key, c.r]))
+  const waste = getData('waste')
+  const ukUse = waste.consumption.find((c) => c.iso3 === 'GBR')!
+  const rb = getData('robustness')
+  const vacPerm = rb.checks.find((c) => c.key === 'vacancy_rise')!.permutation
+  const icu = h.icu
+
+  const steps = [
+    { n: 1, head: 'ICU recovered, emergency care did not', text: `Intensive care occupancy is back to ${num(icu['Post-Pandemic'], 1)}% against ${num(icu['Pre-Pandemic'], 1)}% before the pandemic. Emergency departments bottomed out in ${h.ed_low.quarter}, and ${h.regions_ed_recovered === 0 ? 'no region is' : `${share(h.regions_ed_recovered)} of regions are`} back to its 2019 level.`,
+      links: [['/ledger/', 'Shock Ledger']] },
+    { n: 2, head: 'Staff explain why', text: `Where vacancies rose most, more of the backlog stayed (r = ${corr(rc.vacancy_rise)}). Only ${vacPerm.as_strong} of 1,000 random shuffles did as well.`,
+      links: [['/loop/', 'The Loop'], ['/robustness/', 'Is the finding real?']] },
+    { n: 3, head: 'Retain before you buy, and what it saves', text: `Refilling posts costs no new material. The UK’s avoidable stays alone cost ${ukUse.cost.nhs ? `£${num(ukUse.cost.nhs.low / 1e9, 1)}bn to £${num(ukUse.cost.nhs.high / 1e9, 1)}bn` : ''} a year.`,
+      links: [['/simulate/', 'Retain vs Buy'], ['#consumption', 'Consumption ledger']] },
+  ]
 
   const findings = [
     { n: `${num(h.ed_low.value, 1)}%`, href: '/ledger/', head: `Emergency departments were at their worst in ${h.ed_low.quarter}, a year after the acute phase ended.`,
@@ -34,16 +49,35 @@ export default function FrontDoor() {
   const pages = [
     ['/ledger/', 'Shock Ledger', 'How deep each system fell, when it turned, and how much of the shock is left.'],
     ['/loop/', 'The Loop', 'How waits, burnout and vacancies moved together inside each region.'],
+    ['/robustness/', 'Is the finding real?', 'Five checks on the staff finding: shuffles, intervals, direction, one country out, placebo.'],
     ['/simulate/', 'Retain vs Buy', 'Refill posts or add beds for any of the 32 systems, with the footprint of each.'],
     ['/load/', 'Load Index', 'Accumulated strain against each region’s own past, and a 2025 watch list.'],
     ['/frontier/', 'Efficiency Frontier', 'Care delivered for the money, staff and beds put in.'],
-    ['/waste/', 'Hidden Waste', 'Bed days lost to readmissions and long stays, and what they cost the environment.'],
+    ['/waste/', 'Hidden Waste', 'Bed days lost to readmissions and long stays, what they cost in money, and their footprint.'],
     ['/brief/gbr/', 'Board briefs', 'One printable page for each country. Find any country from the search box.'],
   ]
 
   return (
     <>
-      <section className="grid gap-x-12 gap-y-6 pb-10 pt-10 md:pt-16 lg:grid-cols-[1fr_340px] lg:items-end">
+      <nav aria-labelledby="start-here" className="mt-6 border-y border-ink-500 md:mt-8">
+        <h2 id="start-here" className="sr-only">Start here</h2>
+        <ol className="grid md:grid-cols-3">
+          {steps.map((st) => (
+            <li key={st.n} className="flex gap-3 border-b border-line py-3 last:border-b-0 md:border-b-0 md:border-l md:px-5 md:first:border-l-0 md:first:pl-0">
+              <span className="font-mono text-[22px] leading-none text-coral-500">{st.n}</span>
+              <div>
+                <p className="text-small font-semibold text-ink-500">{st.head}</p>
+                <p className="mt-0.5 hidden text-foot text-slate-500 lg:block">{st.text}</p>
+                <p className="mt-1 flex flex-wrap gap-x-3 text-foot">
+                  {st.links.map(([href, label]) => <Link key={href} href={href} className="link font-medium">{label}</Link>)}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <section className="grid gap-x-12 gap-y-6 pb-8 pt-8 md:pt-10 lg:grid-cols-[1fr_340px] lg:items-end">
         <div>
           <p className="text-small font-medium text-teal-500">32 health systems, <Gloss k="region">212 regions</Gloss>, 2018 to 2024</p>
           <h1 className="mt-3 max-w-3xl font-display text-[34px] font-medium leading-[1.12] text-ink-500 md:text-[46px]" style={{ textWrap: 'balance' }}>
@@ -59,7 +93,9 @@ export default function FrontDoor() {
         </div>
       </section>
 
-      <Replay rows={brief.shock.replay} />
+      <div id="consumption" className="scroll-mt-24"><ConsumptionLedger row={ukUse} w={waste} /></div>
+
+      <div className="mt-16"><Replay rows={brief.shock.replay} /></div>
 
       <section className="mt-16" aria-labelledby="findings">
         <h2 id="findings" className="font-display text-h2 text-ink-500">What the data shows</h2>
