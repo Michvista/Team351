@@ -52,7 +52,7 @@ export default function BriefPage({ params }: { params: { iso3: string } }) {
       ? { title: 'Refill the posts lost since 2019', text: `Bring the vacancy rate back down by ${num(vacRise, 1)} points. In this data that is associated with ${num(Math.abs(vCoef * vacRise), 2)} fewer weeks of wait, with no new material footprint.`, measure: 'Vacancy rate and burnout index, each survey year.' }
       : { title: 'Protect the staff you have', text: `Vacancies are ${vacRise < 0 ? 'below' : 'close to'} their 2019 level. Keep them there: in this data each point of vacancy goes with ${num(vCoef, 3)} more weeks of wait.`, measure: 'Vacancy rate and burnout index, each survey year.' },
     { title: 'Recover avoidable bed days', text: `Matching the best quarter of ${s.income_group.toLowerCase()} peers on readmissions and length of stay frees ${big(ws.avoidable_bed_days)} bed days a year, about ${big(bedsFreed)} beds' worth.`, measure: '30 day readmission % and average length of stay, quarterly.' },
-    { title: arch.name, text: arch.prescription, measure: fr.score < 0.999 ? `Efficiency score ${num(fr.score, 2)}: same results possible with ${share(1 - fr.score)} fewer inputs.` : 'On the efficiency frontier: hold inputs steady while waits recover.' },
+    { title: arch.name, text: arch.prescription, measure: `Efficiency score ${num(fr.score, 2)} against all 32 systems, ${num(fr.score_within, 2)} against income peers.` },
   ]
 
   return (

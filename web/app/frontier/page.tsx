@@ -16,8 +16,8 @@ export default function FrontierPage() {
     <>
       <PageHeader
         eyebrow="Efficiency Frontier"
-        finding={<>{f.efficient_global} of 32 systems deliver the most care for what they put in. The United Kingdom could match its 2024 results with {Math.round((1 - gbr.score) * 100)}% less of each input.</>}
-        lede={<>Inputs are spend per person and doctors, nurses and beds per 1,000; the output is a combined care score. Among high income systems, {best.join(' and ')} are on the frontier. {costly.length ? <> {costly.map((c) => `${c.name} (${c.score.toFixed(2)})`).join(' and ')}, among the six highest spenders, score in the bottom third.</> : null}</>}
+        finding={<>{f.efficient_global} of 32 systems deliver the most care for what they put in. Against its high income peers, the United Kingdom is one of the most efficient.</>}
+        lede={<>Inputs are spend per person and doctors, nurses and beds per 1,000; the output is a combined care score. Against all 32 systems the United Kingdom scores {gbr.score.toFixed(2)}, because lower income systems get similar measured results from far smaller inputs; among high income peers it scores {gbr.score_within.toFixed(2)}, so its problem is the staff it lost, not overbuying. Among high income systems, {best.join(' and ')} are on the frontier. {costly.length ? <> {costly.map((c) => `${c.name} (${c.score.toFixed(2)})`).join(' and ')}, among the six highest spenders, score in the bottom third.</> : null}</>}
       />
       <FrontierView f={f} />
       <NextStep href="/waste/" label="Hidden Waste" text="Bed days lost to readmissions and long stays." />

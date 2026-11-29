@@ -161,6 +161,13 @@ def context() -> dict:
         group_of=group_of, rec=rec, rec_group=rec_group, stab=stab, answers=answers, matches=matches, misses=misses,
         gbr_fr=fr_c["GBR"], top_risk=ew["regions"][:10], charts="charts", gbr_wait=g_sim["wait"],
         robust_text=", ".join(num(x["r"], 2) for x in fr["robustness"]),
+        # Avoidable share without Japan and South Korea, whose long stays include long term care.
+        share_ex=sum(c["avoidable_bed_days"] for c in ws["countries"] if c["iso3"] not in ("JPN", "KOR"))
+                 / sum(c["total_bed_days"] for c in ws["countries"] if c["iso3"] not in ("JPN", "KOR")),
+        gbr_peers=[(names[i], fr_c[i]["spend"], fr_c[i]["output_score"]) for i in fr_c["GBR"]["peers"]],
+        gbr_vac_rise=next(p["vacancy_rise"] for p in lp["recovery"]["points"] if p["iso3"] == "GBR"),
+        vac_rise_top=max(lp["recovery"]["points"], key=lambda p: p["vacancy_rise"])["iso3"],
+        hi_low=sorted((c for c in fr["countries"] if c["income_group"] == "High income"), key=lambda c: c["score_within"])[:2],
     )
 
 

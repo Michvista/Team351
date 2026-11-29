@@ -152,7 +152,7 @@ load = sum(weight[k] * strain[k] for k in components)   # 0.2 each`}
 #   sum(lambda_j * inputs_j)  <= theta * inputs_o
 #   sum(lambda_j * outputs_j) >= outputs_o,  sum(lambda_j) = 1
 linprog(c, A_ub=A, b_ub=b, A_eq=ones, b_eq=[1], method="highs")`}
-          example={<>{fr.efficient_global} of 32 systems score 1. The United Kingdom scores {num(fr.countries.find((x) => x.iso3 === 'GBR')!.score, 2)}. Dropping any one input leaves the scores correlated at r = {fr.robustness.map((x) => num(x.r, 2)).join(', ')}.</>}
+          example={<>{fr.efficient_global} of 32 systems score 1. The United Kingdom scores {num(fr.countries.find((x) => x.iso3 === 'GBR')!.score, 2)} against all 32, because lower income systems get similar results from far smaller inputs, and {num(fr.countries.find((x) => x.iso3 === 'GBR')!.score_within, 2)} against high income peers. Dropping any one input leaves the scores correlated at r = {fr.robustness.map((x) => num(x.r, 2)).join(', ')}.</>}
           judge="Data Envelopment Analysis is a standard method for comparing the efficiency of hospitals and health systems. We combined the outputs so the frontier could separate countries, ran it within income groups for fairness, and checked it holds when any input is dropped.">
           <M4Widget countries={fr.countries} />
         </Module>

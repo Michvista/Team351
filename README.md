@@ -174,12 +174,11 @@ The raw tables and their dictionary are in `data/`. Processed tables are in `dat
 
 ## Team and roles
 
-- **Michelle Nifemi Olumide**, team lead: clinical framing, analysis, product and pitch.
-- **Ifeoma**: number checks, brief answers, footprint source hunt, proofreading, method and limitations slides.
+- **Michelle Nifemi Olumide**: clinical framing, analysis, product, report and pitch.
 
 ## How we used AI
 
-An AI coding assistant helped write the pipeline and app code, draft chart and page copy, and research footprint factor sources. The team set the questions, framing and design rules, and checked every headline number against an independent recomputation (see `validation_log.md`).
+An AI coding assistant helped write the pipeline and app code, draft chart and page copy, and research footprint factor sources. I set the questions, framing and design rules, and checked every headline number against an independent recomputation (see `validation_log.md`).
 
 ## Licence
 
