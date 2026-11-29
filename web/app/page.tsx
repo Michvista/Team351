@@ -21,13 +21,14 @@ export default function FrontDoor() {
   const waste = getData('waste')
   const ukUse = waste.consumption.find((c) => c.iso3 === 'GBR')!
   const rb = getData('robustness')
-  const vacPerm = rb.checks.find((c) => c.key === 'vacancy_rise')!.permutation
+  const fe = rb.uk_check.fe_vacancy
+  const noUk = rb.uk_check.region_without_gbr.drivers
   const icu = h.icu
 
   const steps = [
     { n: 1, head: 'ICU recovered, emergency care did not', text: `Intensive care occupancy is back to ${num(icu['Post-Pandemic'], 1)}% against ${num(icu['Pre-Pandemic'], 1)}% before the pandemic. Emergency departments bottomed out in ${h.ed_low.quarter}, and ${h.regions_ed_recovered === 0 ? 'no region is' : `${share(h.regions_ed_recovered)} of regions are`} back to its 2019 level.`,
       links: [['/ledger/', 'Shock Ledger']] },
-    { n: 2, head: 'Staff explain why', text: `Where vacancies rose most, more of the backlog stayed (r = ${corr(rc.vacancy_rise)}). Only ${vacPerm.as_strong} of 1,000 random shuffles did as well.`,
+    { n: 2, head: 'Inside each region, staff gaps go with longer waits', text: `Each extra vacancy point goes with about ${num(fe.coef, 2)} weeks longer waits, whichever country is left out. Across countries the link rests mainly on the UK.`,
       links: [['/loop/', 'The Loop'], ['/robustness/', 'Is the finding real?']] },
     { n: 3, head: 'Retain before you buy, and what it saves', text: `Refilling posts costs no new material. The UK’s avoidable stays alone cost ${ukUse.cost.nhs ? `£${num(ukUse.cost.nhs.low / 1e9, 1)}bn to £${num(ukUse.cost.nhs.high / 1e9, 1)}bn` : ''} a year.`,
       links: [['/simulate/', 'Retain vs Buy'], ['#consumption', 'Consumption ledger']] },
@@ -40,8 +41,8 @@ export default function FrontDoor() {
       how: `Mean wait went from ${num(h.wait_by_year['2019'], 1)} weeks in 2019 to ${num(h.wait_by_year['2021'], 1)} in 2021, and stood at ${num(h.wait_by_year['2024'], 1)} in 2024.` },
     { n: `r = ${corr(lag.r)}`, href: '/loop/', head: 'A longer queue this year went with more staff burnout the next.',
       how: `Year on year changes in each region, ${lag.n.toLocaleString('en-GB')} pairs. The reverse order is weaker (r = ${corr(loop.lead_lag.find((x) => x.key === 'burnout_to_queue')!.r)}).` },
-    { n: `r = ${corr(rc.vacancy_rise)}`, href: '/loop/', head: 'Countries whose vacancies rose most kept more of their backlog.',
-      how: `Rise in vacancy rate 2019 to 2024 against the share of the 2021 backlog left in 2024. For spend per person the figure is ${corr(rc.spend_level)}, for change in beds ${corr(rc.beds_change)}.` },
+    { n: `${num(fe.coef, 2)} weeks`, href: '/loop/', head: 'Inside each region, each extra vacancy point goes with longer waits.',
+      how: `Fixed effects model, each region against itself over time: ${num(fe.loo_min, 2)} to ${num(fe.loo_max, 2)} weeks whichever of the 32 countries is left out. Across countries the staff link (r = ${corr(rc.vacancy_rise)}) rests mainly on the UK; without it, higher spending is the clearest link (r = ${corr(noUk.spend_level.r)} across 200 regions). Beds show no benefit (r = ${corr(rc.beds_change)}).` },
     { n: `${worse.length} of 32`, href: worse.length === 1 ? `/brief/${worse[0].toLowerCase()}/` : '/ledger/', head: worse.length === 1 ? `${worseName} is the only system whose waits rose after 2021.` : 'systems saw waits rise after 2021.',
       how: `${num(h.uk_wait['2021'], 1)} weeks in 2021, ${num(h.uk_wait['2024'], 1)} in 2024, while its burnout and vacancy rates stayed above its peers.` },
   ]
@@ -81,11 +82,12 @@ export default function FrontDoor() {
         <div>
           <p className="text-small font-medium text-teal-500">32 health systems, <Gloss k="region">212 regions</Gloss>, 2018 to 2024</p>
           <h1 className="mt-3 max-w-3xl font-display text-[34px] font-medium leading-[1.12] text-ink-500 md:text-[46px]" style={{ textWrap: 'balance' }}>
-            The health systems that recovered from the pandemic were the ones that held on to their staff.
+            Extra beds did not bring systems back.
           </h1>
+          <p className="mt-4 max-w-2xl text-body text-slate-700">Beds show no benefit for recovery in any test. <Link href="/loop/" className="link">Inside each region</Link>, each extra vacancy point goes with about {num(fe.coef, 2)} weeks longer waits ({num(fe.loo_min, 2)} to {num(fe.loo_max, 2)}, whichever country is left out). <Link href="/robustness/" className="link">Across countries</Link> the staff link rests mainly on the UK, the only system still getting worse; without it, higher spending is the clearest link.</p>
         </div>
         <div className="text-body text-slate-700">
-          <p>For a regional health authority board deciding where money, staff and beds go next. Our recommendation is to refill vacant posts first, recover avoidable bed days second, and buy new beds last.</p>
+          <p>For a regional health authority board deciding where money, staff and beds go next. Our recommendation: retain before you buy. Refill vacant posts first, recover avoidable bed days second, and buy new beds last.</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             <ButtonLink href="/ledger/">See who recovered</ButtonLink>
             <Link href="/simulate/" className="link text-small font-medium">Compare staff with beds</Link>

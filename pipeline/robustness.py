@@ -1,4 +1,4 @@
-"""Is the finding real? Five checks on the claim that recovery travelled with the workforce.
+"""Is the finding real? Six checks on the link between staff and recovery, including whether it is just the UK.
 
 All checks use a fixed seed, so every number is reproducible.
   a) Permutation: shuffle each driver across the 32 countries 1,000 times and count how often a shuffled

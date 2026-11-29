@@ -8,7 +8,7 @@ import { getData } from '@/lib/data'
 import { num } from '@/lib/format'
 import { IntervalPlot, LeaveOneOut, NullHistogram } from './charts'
 
-export const metadata: Metadata = { title: 'Is the finding real?', description: 'Six checks on the claim that recovery travelled with the workforce: permutation, bootstrap, direction, leave one out, placebo and the UK on its own.' }
+export const metadata: Metadata = { title: 'Is the finding real?', description: 'Six checks on the link between staff and recovery: permutation, bootstrap, direction, leave one out, placebo and the UK on its own.' }
 
 const p = (v: number) => (v < 0.001 ? 'below 0.001' : num(v, 3))
 

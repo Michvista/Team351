@@ -23,19 +23,21 @@ export default function LoopPage() {
   const rc = loop.recovery.correlations
   const sample = loop.scatter
   const rec = loop.recruitment
+  const uk = getData('robustness').uk_check
+  const fe = uk.fe_vacancy
   const income = Object.fromEntries(getData('summary').countries.map((c) => [c.iso3, c.income_group]))
 
   return (
     <>
       <PageHeader
         eyebrow="The Loop"
-        finding="Where waiting lists grew, staff burnout rose the following year, and vacancies rose with it."
-        lede={<><Gloss k="within">Inside each region</Gloss>, burnout rose and fell with the waiting list (<Gloss k="r">r</Gloss> = {corr(loop.within_region.burnout_wait)}). The queue tended to <Gloss k="leadlag">move first</Gloss>: this year&apos;s growth in waits went with next year&apos;s rise in burnout (r = {corr(ll.queue_to_burnout.r)}), and the reverse order was weaker (r = {corr(ll.burnout_to_queue.r)}).</>}
+        finding="Inside each region, staff gaps go with longer waits."
+        lede={<>Beds show no benefit for recovery in any test. <Gloss k="within">Inside each region</Gloss>, each extra vacancy point goes with about {num(fe.coef, 2)} weeks longer waits ({num(fe.loo_min, 2)} to {num(fe.loo_max, 2)}, whichever country is left out). Across countries the staff link rests mainly on the UK, the only system still getting worse; without it, higher spending is the clearest link. Within regions, burnout also rose and fell with the waiting list (<Gloss k="r">r</Gloss> = {corr(loop.within_region.burnout_wait)}). The queue tended to <Gloss k="leadlag">move first</Gloss>: this year&apos;s growth in waits went with next year&apos;s rise in burnout (r = {corr(ll.queue_to_burnout.r)}), and the reverse order was weaker (r = {corr(ll.burnout_to_queue.r)}).</>}
       />
 
       <LoopExplorer loop={loop} labels={loopLabels(loop)} />
 
-      <Section kicker="Recovery" title="Countries whose vacancies rose kept more of their backlog">
+      <Section kicker="Recovery" title="Across countries, the staff link rests mainly on the UK">
         <ChartFrame
           title="What moved with the share of the 2021 backlog still present in 2024?"
           subtitle="32 countries, population weighted. Correlation of each change with the unrecovered backlog share."
@@ -43,7 +45,7 @@ export default function LoopPage() {
         >
           <CorrBars rows={rc.map((c) => ({ label: c.label, r: c.r }))} highlight={(r) => Math.abs(r.r) >= 0.3} />
         </ChartFrame>
-        <p className="mt-4 max-w-3xl text-small text-slate-700">Could this be chance, or one country? <Link href="/robustness/" className="link font-medium">Is the finding real?</Link> runs six checks: a permutation test, bootstrap intervals, the direction of the lead and lag, leaving each country out, a placebo on spend and beds, and whether the link is just the United Kingdom. Without the UK, the link across countries mostly disappears.</p>
+        <p className="mt-4 max-w-3xl text-small text-slate-700">Could this be chance, or one country? <Link href="/robustness/" className="link font-medium">Is the finding real?</Link> runs six checks: a permutation test, bootstrap intervals, the direction of the lead and lag, leaving each country out, a placebo on spend and beds, and whether the link is just the United Kingdom. Without the UK, the vacancy link falls to r = {num(uk.region_without_gbr.drivers.vacancy_rise.r, 2)} across 200 regions, and higher spending becomes the clearest link (r = {num(uk.region_without_gbr.drivers.spend_level.r, 2)}).</p>
       </Section>
 
       <Section kicker="Workforce" title="Regions with more empty posts reported more burnout">

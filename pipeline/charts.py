@@ -237,8 +237,8 @@ def main():
 
     # M2 recovery drivers
     rc = lp["recovery"]["correlations"]
-    fig, ax = frame("Recovery tracked staff, not money or beds",
-                    "Correlation with the share of the 2021 backlog still present in 2024, 32 countries", size=(8, 3.8))
+    fig, ax = frame("Across countries, the staff link rests mainly on the UK",
+                    "Correlation with the share of the 2021 backlog still present in 2024, 32 countries, UK included", size=(8, 3.8))
     fig.subplots_adjust(left=0.36, top=0.76, bottom=0.2)
     ax.barh(range(len(rc)), [r["r"] for r in rc], color=[CORAL if abs(r["r"]) >= 0.3 else SLATE200 for r in rc], height=0.55)
     ax.set_yticks(range(len(rc)), [r["label"] for r in rc]); ax.invert_yaxis()

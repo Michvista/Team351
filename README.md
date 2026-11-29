@@ -2,7 +2,7 @@
 
 A health system command centre that measures how much strain each system carried through the pandemic, why most never recovered, and how to win back capacity from people instead of procurement.
 
-**The finding in one breath.** The pandemic left a queue. The queue wore out the workforce. The workforce, not the money and not the beds, decided which health systems recovered. So the cheapest, greenest capacity a board can buy is the staff it already has: **retain before you buy**.
+**The finding in one breath.** Extra beds did not bring systems back. Beds show no benefit for recovery in any test. Inside each region, each extra vacancy point goes with about 0.07 weeks longer waits (0.05 to 0.08, whichever country is left out). Across countries the staff link rests mainly on the UK, the only system still getting worse; without it, higher spending is the clearest link. So the cheapest, greenest capacity a board can buy is the staff it already has: **retain before you buy**.
 
 - Live app: https://team351-allostat.vercel.app
 - Written report (PDF, 16 pages): [report/Allostat_Report.pdf](report/Allostat_Report.pdf)
@@ -14,7 +14,7 @@ A health system command centre that measures how much strain each system carried
 The front page opens with three steps. Everything else sits under "Deeper analysis" in the menu.
 
 1. **ICU recovered, emergency care did not.** [Shock Ledger](https://team351-allostat.vercel.app/ledger/).
-2. **Staff explain why.** [The Loop](https://team351-allostat.vercel.app/loop/), then [Is the finding real?](https://team351-allostat.vercel.app/robustness/).
+2. **Inside each region, staff gaps go with longer waits.** [The Loop](https://team351-allostat.vercel.app/loop/), then [Is the finding real?](https://team351-allostat.vercel.app/robustness/).
 3. **Retain before you buy, and what it saves.** [Retain vs Buy](https://team351-allostat.vercel.app/simulate/) and the SDG 12 consumption ledger on the front page.
 
 ## SDG 12 consumption ledger and cost
@@ -110,7 +110,7 @@ The same definitions appear in the app at [/glossary](https://team351-allostat.v
 The brief asks how providers can increase patient capacity and keep essential supplies available while cutting waste, unnecessary procurement and environmental impact. Allostat answers four questions for a regional health authority board:
 
 1. **Which systems are most under strain, and which recovered?** Shock Ledger and Load Index. Intensive care healed (72.3% occupancy before, 81.8% acute, 72.2% after). The emergency department hit its low of 64.6% in 2022 Q3, after the acute phase, and no region is back within one point of its 2019 score. Only 16.5% of regions are back within 5% of their 2019 elective wait.
-2. **What kept systems from recovering?** The Loop. Inside each region burnout moved with waits (r = 0.68). The queue moved first: queue growth went with next year's burnout rise (r = 0.46, against 0.18 the other way). Recovery across countries tracked the rise in vacancies (r = 0.46) and burnout (r = 0.36), not spend (r = minus 0.20) or beds (r = 0.05).
+2. **What kept systems from recovering?** The Loop. Inside each region burnout moved with waits (r = 0.68). The queue moved first: queue growth went with next year's burnout rise (r = 0.46, against 0.18 the other way). Each extra vacancy point goes with about 0.07 weeks longer waits inside each region (0.05 to 0.08, whichever country is left out). Across countries recovery tracked the rise in vacancies (r = 0.46) and burnout (r = 0.36), not beds (r = 0.05), but the staff link rests mainly on the UK; without it, higher spending is the clearest link (r = minus 0.26 across 200 regions).
 3. **Who uses resources most efficiently?** Efficiency Frontier (Data Envelopment Analysis) and Hidden Waste. 8 of 32 systems sit on the frontier; the UK scores 0.30. Against the best quarter of their income peers, 20.7% of UK bed days are avoidable.
 4. **What should the board do first?** Retain vs Buy. Refilling vacant posts and keeping nurses is associated with shorter waits and has no new material footprint. Added beds show no measurable wait benefit in this data and bring a yearly carbon, waste, energy and water footprint.
 
