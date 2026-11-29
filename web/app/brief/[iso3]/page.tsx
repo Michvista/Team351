@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { PulseIcon } from '@/components/icons'
+import { Gloss } from '@/components/ui/Gloss'
 import { StatusChip, TierChip } from '@/components/ui/StatusChip'
 import { SYNTHETIC_NOTICE } from '@/components/ui/ChartFrame'
 import { Sparkline } from '@/components/charts/Sparkline'
@@ -74,7 +75,7 @@ export default function BriefPage({ params }: { params: { iso3: string } }) {
           <div><dt className="text-foot text-slate-500">Waiting list</dt><dd className="mt-2"><StatusChip status={s.wait_status} /></dd></div>
           <div><dt className="text-foot text-slate-500">Emergency 4 hour</dt><dd className="mt-2"><StatusChip status={s.ed_status} /></dd></div>
           <div><dt className="text-foot text-slate-500">Accumulated strain</dt><dd className="mt-2 flex items-center gap-2"><TierChip tier={ld.tier} /><span className="font-mono text-foot text-slate-500">#{rank}</span></dd></div>
-          <div><dt className="text-foot text-slate-500">Archetype</dt><dd className="mt-2 text-small font-semibold text-ink-500">{arch.name}</dd></div>
+          <div><dt className="text-foot text-slate-500"><Gloss k="archetypes">Archetype</Gloss></dt><dd className="mt-2 text-small font-semibold text-ink-500">{arch.name}</dd></div>
         </dl>
 
         <section className="grid gap-6 border-b border-line py-5 sm:grid-cols-[1fr_auto] print:grid-cols-[1fr_auto]">

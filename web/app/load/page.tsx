@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Gloss } from '@/components/ui/Gloss'
 import { NextStep, PageHeader, Section } from '@/components/layout/PageHeader'
 import { getData } from '@/lib/data'
 import { LoadRanking } from './LoadRanking'
@@ -15,7 +16,7 @@ export default function LoadPage() {
       <PageHeader
         eyebrow="Load Index and Early Warning"
         finding={`${top.name} carries the most accumulated strain of any system in 2024.`}
-        lede="Each region is measured against its own 2018 to 2019 level on five strains: elective wait, ED shortfall, ICU occupancy, burnout and vacancies. The weights are adjustable; moving any one by 0.1 shifts the top five by two places at most."
+        lede={<>The <Gloss k="load">Load Index</Gloss> scores accumulated strain, or <Gloss k="allostatic">allostatic load</Gloss>. Each region is measured against its own 2018 to 2019 level on five strains: elective wait, ED shortfall, ICU occupancy, burnout and vacancies. The weights are adjustable; moving any one by 0.1 shifts the top five by two places at most.</>}
       />
       <LoadRanking load={load} />
       <Section kicker="Early Warning" title="A 2025 watch list, and why it is only a watch list">

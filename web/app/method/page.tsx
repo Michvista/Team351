@@ -5,6 +5,7 @@ import { DownloadIcon, ExternalIcon } from '@/components/icons'
 import { PageHeader, Section } from '@/components/layout/PageHeader'
 import { NOTEBOOK_URL, REPO_URL } from '@/components/layout/nav'
 import { Card } from '@/components/ui/Card'
+import { Gloss } from '@/components/ui/Gloss'
 import { Callout } from '@/components/ui/Callout'
 import { getData, DATA_FILES } from '@/lib/data'
 import { corr, num, pct, share } from '@/lib/format'
@@ -109,6 +110,7 @@ export default function MethodPage() {
         lede={<>One Python pipeline reads the five raw tables, does all the maths once and writes small JSON files. The app only reads those files. Run it yourself with <code className="rounded bg-sunken px-1.5 py-0.5 font-mono text-[15px]">python -m pipeline.export</code>.</>} />
 
       <Callout tone="amber" title="Synthetic data">
+        <Gloss k="synthetic">{null}</Gloss>{' '}
         The dataset was simulated for the 10Alytics Global Hackathon 2026. Country names and reference attributes are real; every performance, workforce and spending figure is simulated, and the regions are fictional. Nothing here is real world evidence.
       </Callout>
 

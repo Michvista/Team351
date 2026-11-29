@@ -105,7 +105,7 @@ export function TopBar({ countries }: { countries: Country[] }) {
                   <Link
                     href={href}
                     aria-current={on ? 'page' : undefined}
-                    className={cn('group flex h-bar items-center gap-1.5 px-2.5 text-small transition-colors xl:px-3',
+                    className={cn('group flex h-bar items-center gap-1.5 whitespace-nowrap px-2 text-small transition-colors 2xl:px-3',
                       on ? 'font-medium text-ink-500' : 'text-slate-700 hover:text-ink-500')}
                   >
                     <Icon size={17} className={cn('transition-colors', on ? 'text-coral-500' : 'text-slate-300 group-hover:text-teal-500')} />
@@ -117,9 +117,9 @@ export function TopBar({ countries }: { countries: Country[] }) {
             })}
           </ul>
         </nav>
-        <div className="ml-auto hidden items-center gap-3 xl:flex">
-          <GuideButton className="flex h-10 items-center gap-1.5 rounded-control px-2 text-small text-slate-700 hover:bg-sunken hover:text-ink-500" />
-          <div className="w-48"><CountrySearch countries={countries} /></div>
+        <div className="ml-auto hidden items-center gap-2 xl:flex">
+          <GuideButton className="flex h-10 items-center gap-1.5 rounded-control px-2 text-small text-slate-700 hover:bg-sunken hover:text-ink-500 [&>span:last-child]:sr-only 2xl:[&>span:last-child]:not-sr-only" />
+          <div className="w-40 2xl:w-48"><CountrySearch countries={countries} /></div>
         </div>
         <GuideButton className="ml-auto flex h-10 items-center gap-1.5 px-1 text-small text-slate-700 xl:hidden" />
         <button

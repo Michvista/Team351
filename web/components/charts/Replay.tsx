@@ -5,6 +5,7 @@ import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
 import { TimeScrubber } from '@/components/motion/TimeScrubber'
 import { useTimeline } from '@/components/motion/useTimeline'
 import { num } from '@/lib/format'
+import { Gloss } from '@/components/ui/Gloss'
 import { MiniLine } from './MiniLine'
 
 type Row = { q: string; phase: string; icu: number; ed: number; wait: number; ed_worse: number; wait_worse: number }
@@ -59,7 +60,7 @@ export function Replay({ rows, regions = 212 }: { rows: Row[]; regions?: number 
           const bad = s.worseUp ? diff > 0.5 : diff < -0.5
           return (
             <div key={s.k}>
-              <p className="text-small text-slate-500">{s.label}</p>
+              <p className="text-small text-slate-500"><Gloss k={s.k === 'icu' ? 'icu' : s.k === 'ed' ? 'ed4hr' : 'elective'}>{s.label}</Gloss></p>
               <p className="mt-1 flex items-baseline gap-3">
                 <AnimatedNumber value={r[s.k]} format={(v) => `${num(v, 1)}${s.unit === '%' ? '%' : ''}`} className="font-mono text-[28px] leading-none tnum text-ink-500" />
                 {s.unit !== '%' ? <span className="text-small text-slate-500">weeks</span> : null}
@@ -83,7 +84,7 @@ export function Replay({ rows, regions = 212 }: { rows: Row[]; regions?: number 
             <div className="mt-2 h-2 rounded-full bg-sunken" aria-hidden>
               <motion.div className="h-2 rounded-full" style={{ background: c }} initial={false} animate={{ width: `${(r[k] / regions) * 100}%` }} transition={{ duration: 0.35 }} />
             </div>
-            <p className="mt-2 text-small text-slate-700">{text}</p>
+            <p className="mt-2 text-small text-slate-700">{text}{k === 'ed_worse' ? <Gloss k="baseline">{null}</Gloss> : null}</p>
           </div>
         ))}
       </div>

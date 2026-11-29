@@ -157,3 +157,18 @@ def test_simulator_uses_m2_coefficients(d):
     w = {c["term"]: c["coef"] for c in lp["models"]["wait"]["coefficients"]}
     assert sim["coefficients"]["wait"]["vacancy_rate_pct"]["coef"] == w["vacancy_rate_pct"]
     assert sim["beds_gate"]["wait_benefit"] is False
+
+
+# Glossary: one source of truth shared by the app and the README
+def test_glossary_matches_readme_and_style():
+    import json
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    g = json.loads((root / "web" / "lib" / "glossary.json").read_text(encoding="utf-8"))
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    assert len(g) == 26
+    for x in g:
+        assert f"| {x['term']} | {x['plain']} |" in readme, x["term"]
+        assert len(re.findall(r"[.!?](\s|$)", x["plain"])) <= 2, x["term"]  # one or two sentences
+        assert not re.search(r"[—–]| - |[\U0001F300-\U0001FAFF☀-➿]", x["plain"] + x["term"]), x["term"]

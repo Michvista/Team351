@@ -9,6 +9,39 @@ A health system command centre that measures how much strain each system carried
 - Demo video: _add the link after upload_
 - Team 351, 10Alytics Global Data Hackathon 2026, Track 1: Health (Healthcare Capacity, Supplies and Waste, SDG 12)
 
+## Key terms in plain words
+
+| Term | Plain meaning |
+| :-- | :-- |
+| ED 4 hour % | The share of emergency department patients admitted, transferred or sent home within four hours of arriving. Higher is better. |
+| Elective wait | How many weeks patients wait for planned hospital treatment, such as a hip replacement. Lower is better. |
+| ICU occupancy | The share of intensive care beds in use. When it is very high, there is little room for the next critically ill patient. |
+| Baseline | A region's own average for 2018 and 2019, before the pandemic. We measure every change against it, not against other countries. |
+| Region vs country | Each of the 32 countries is split into fictional regions, 212 in all. Country figures combine their regions, weighted by how many people live in each. |
+| Bed day | One hospital bed used by one patient for one day. |
+| Avoidable bed day | A bed day that would not be needed if a region matched the best quarter of similar regions on readmissions and length of stay. |
+| r (correlation) | How closely two measures rise and fall together, on a scale from minus 1 to 1. Close to 0 means no link, and a link does not prove that one causes the other. |
+| Within region | Comparing a region with its own average over time, so that fixed differences between places do not distort the result. |
+| Lead and lag | Checking whether a change in one measure tends to come a year before a change in another. |
+| Fixed effects regression | A model that compares each region with itself over time and removes shocks that hit every region in the same year. |
+| Coefficient | How much one measure changes when another goes up by one unit, with everything else in the model held steady. |
+| p value | How likely a result this strong would be by chance if there were no real link. Below 0.05 is the usual bar for calling it significant. |
+| 90% interval | The range the true value most likely falls in. Ranges made this way catch the true value nine times out of ten. |
+| Resilience triangle | The shape a chart makes when performance falls in a crisis and then climbs back. Its area is the total capacity lost. |
+| Allostatic load | The wear a body builds up under stress that never switches off. We use it for the strain a health system carries over years. |
+| Load Index | One strain score per system, adding up how far waits, emergency times, intensive care use, burnout and vacancies sit from their own levels before the pandemic. |
+| DEA efficiency score | A score from 0 to 1 for how much care a system delivers for the money, staff and beds it uses. A score of 0.8 means the same results were possible with 20% less of every input. |
+| Input slack | Resources, such as beds or spending, sitting above what a system's results need. |
+| Gradient boosting | The early warning model. It builds many small decision rules one after another, each one correcting the mistakes of the last. |
+| Persistence baseline | The simplest forecast there is: next year will be the same as this year. A model is only worth using if it beats it. |
+| SHAP | A way of showing which inputs pushed a forecast up or down, and by how much. The pieces add up exactly to the forecast. |
+| Archetypes | Groups of countries that behaved alike through the pandemic, so each group can share one prescription. |
+| Synthetic data | Data made up for the hackathon. Country names are real, but every performance, staff and spending figure is simulated. |
+| SDG 12 | The United Nations goal on responsible consumption and production. Here it means getting more care from what is already paid for before buying more. |
+| Retain vs Buy | The choice between keeping and refilling staff posts and buying new beds. The simulator compares the two side by side. |
+
+The same definitions appear in the app at [/glossary](https://team351-allostat.vercel.app/glossary/) and as info tooltips where each term first appears.
+
 > **Synthetic data notice.** The dataset was simulated for the hackathon. Country names and reference attributes (WHO region, income group, OECD and EU membership, population) are real; every performance, workforce and spending figure is simulated and the health system regions are fictional. Every chart carries a synthetic data footer. Do not cite these figures as real world evidence.
 
 | Front Door | Shock Ledger | Retain vs Buy |

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Replay } from '@/components/charts/Replay'
 import { LoopDiagram } from '@/components/charts/LoopDiagram'
 import { ButtonLink } from '@/components/ui/Button'
+import { Gloss } from '@/components/ui/Gloss'
 import { SYNTHETIC_NOTICE } from '@/components/ui/ChartFrame'
 import { getData } from '@/lib/data'
 import { corr, num, share } from '@/lib/format'
@@ -44,7 +45,7 @@ export default function FrontDoor() {
     <>
       <section className="grid gap-x-12 gap-y-6 pb-10 pt-10 md:pt-16 lg:grid-cols-[1fr_340px] lg:items-end">
         <div>
-          <p className="text-small font-medium text-teal-500">32 health systems, 212 regions, 2018 to 2024</p>
+          <p className="text-small font-medium text-teal-500">32 health systems, <Gloss k="region">212 regions</Gloss>, 2018 to 2024</p>
           <h1 className="mt-3 max-w-3xl font-display text-[34px] font-medium leading-[1.12] text-ink-500 md:text-[46px]" style={{ textWrap: 'balance' }}>
             The health systems that recovered from the pandemic were the ones that held on to their staff.
           </h1>
@@ -65,7 +66,7 @@ export default function FrontDoor() {
         <ol className="mt-6 border-t border-ink-500">
           {findings.map((f) => (
             <li key={f.head} className="grid gap-x-8 gap-y-1 border-b border-line py-5 md:grid-cols-[180px_1fr]">
-              <p className="font-mono text-[26px] leading-tight tnum text-ink-500">{f.n}</p>
+              <p className="font-mono text-[26px] leading-tight tnum text-ink-500">{f.n.startsWith('r = ') && findings.findIndex((x) => x.n.startsWith('r = ')) === findings.indexOf(f) ? <><Gloss k="r">r</Gloss>{f.n.slice(1)}</> : f.n}</p>
               <div>
                 <p className="text-body font-medium text-ink-500"><Link href={f.href} className="hover:underline">{f.head}</Link></p>
                 <p className="mt-1 text-small text-slate-500">{f.how}</p>
@@ -96,7 +97,7 @@ export default function FrontDoor() {
           <tbody>
             {pages.map(([href, name, what]) => (
               <tr key={href} className="border-b border-line">
-                <th scope="row" className="w-44 py-3 pr-6 text-left align-top font-medium"><Link href={href} className="link">{name}</Link></th>
+                <th scope="row" className="w-44 py-3 pr-6 text-left align-top font-medium"><Link href={href} className="link">{name}</Link>{href === '/simulate/' ? <Gloss k="retain">{null}</Gloss> : null}</th>
                 <td className="py-3 text-slate-700">{what}</td>
               </tr>
             ))}

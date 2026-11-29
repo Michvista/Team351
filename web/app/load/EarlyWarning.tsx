@@ -1,4 +1,5 @@
 import { Callout } from '@/components/ui/Callout'
+import { Gloss } from '@/components/ui/Gloss'
 import { ChartFrame } from '@/components/ui/ChartFrame'
 import { Formula } from '@/components/ui/Formula'
 import { Term } from '@/components/ui/Term'
@@ -12,7 +13,7 @@ export function EarlyWarning({ ew }: { ew: EarlyWarningData }) {
   return (
     <div className="space-y-6">
       <Callout tone={mc.wait.beats_persistence ? 'teal' : 'coral'} title={mc.wait.beats_persistence ? 'The model beats the simple baseline when it has seen a calm year' : 'The model did not beat the simple baseline'}>
-        Tested on 2024 after training on every earlier year, the model missed waits by {num(mc.wait.mae.boosted, 2)} weeks on average against {num(mc.wait.mae.persistence, 2)} for &ldquo;next year equals this year&rdquo; ({num(mc.wait.improvement_vs_persistence * 100, 0)}% better), and ED by {num(mc.ed.mae.boosted, 2)} points against {num(mc.ed.mae.persistence, 2)}.
+        Tested on 2024 after training on every earlier year, the <Gloss k="boosting">early warning model</Gloss> missed waits by {num(mc.wait.mae.boosted, 2)} weeks on average against {num(mc.wait.mae.persistence, 2)} for &ldquo;next year equals this year&rdquo;, the <Gloss k="persistence">persistence baseline</Gloss> ({num(mc.wait.improvement_vs_persistence * 100, 0)}% better), and ED by {num(mc.ed.mae.boosted, 2)} points against {num(mc.ed.mae.persistence, 2)}.
         Trained only on the shock years 2020 to 2022 and tested on 2023 and 2024, it loses ({num(fixed('wait').mae.boosted, 2)} against {num(fixed('wait').mae.persistence, 2)} weeks): it never saw a calm year. Both results are in the model card. It is still a watch list, not a promise.
       </Callout>
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -25,7 +26,7 @@ export function EarlyWarning({ ew }: { ew: EarlyWarningData }) {
                   <th scope="col" className="px-3 py-2 font-semibold">Region</th>
                   <th scope="col" className="px-3 py-2 text-right font-semibold">Wait 2024 to 2025</th>
                   <th scope="col" className="px-3 py-2 text-right font-semibold">ED 2024 to 2025</th>
-                  <th scope="col" className="px-3 py-2 font-semibold"><Term tech="SHAP values" explain="How much each input pushed this forecast towards trouble.">Main signals</Term></th>
+                  <th scope="col" className="px-3 py-2 font-semibold"><Gloss k="shap">Main signals</Gloss></th>
                 </tr>
               </thead>
               <tbody>

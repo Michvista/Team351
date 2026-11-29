@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
 import { Callout } from '@/components/ui/Callout'
+import { Gloss } from '@/components/ui/Gloss'
 import { ChartFrame, SYNTHETIC_NOTICE } from '@/components/ui/ChartFrame'
 import { Formula } from '@/components/ui/Formula'
 import { Slider } from '@/components/ui/Slider'
@@ -84,6 +85,7 @@ export function WasteView({ w }: { w: WasteData }) {
 
       <section>
         <h2 className="font-display text-h2">What those bed days cost the environment</h2>
+        <p className="mt-1 text-small text-slate-700">This is the <Gloss k="sdg12">SDG 12</Gloss> question: getting more care from what is already paid for.</p>
         <p className="mt-2 max-w-2xl text-small text-slate-500">An avoidable bed day still uses energy and water and produces clinical waste and carbon. Factors are per occupied bed day, from published studies, applied to {c.name}&apos;s {big(v.avoidable)} avoidable bed days.</p>
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[640px] text-small">

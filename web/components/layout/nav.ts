@@ -1,4 +1,4 @@
-import { FlaskIcon, FrontierIcon, LedgerIcon, LoadIcon, LoopIcon, BedIcon, SlidersIcon } from '@/components/icons'
+import { BriefIcon, FlaskIcon, FrontierIcon, LedgerIcon, LoadIcon, LoopIcon, BedIcon, SlidersIcon } from '@/components/icons'
 
 export const NAV = [
   { href: '/ledger/', label: 'Ledger', long: 'Shock Ledger', Icon: LedgerIcon },
@@ -8,6 +8,7 @@ export const NAV = [
   { href: '/frontier/', label: 'Frontier', long: 'Efficiency Frontier', Icon: FrontierIcon },
   { href: '/waste/', label: 'Waste', long: 'Hidden Waste', Icon: BedIcon },
   { href: '/how/', label: 'How it works', long: 'How it works: the ten modules', Icon: FlaskIcon },
+  { href: '/glossary/', label: 'Glossary', long: 'Glossary: key terms in plain words', Icon: BriefIcon },
 ] as const
 
 export const REPO_URL = 'https://github.com/Michvista/Team351'

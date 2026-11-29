@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { CorrBars } from '@/components/charts/Bars'
 import { CoefPlot } from '@/components/charts/CoefPlot'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { Gloss } from '@/components/ui/Gloss'
 import { getData } from '@/lib/data'
 import { corr, num, pct, share } from '@/lib/format'
 import { M1Widget, M3Widget, M4Widget, M5Widget, M6Widget, M7Widget } from './Widgets'
@@ -184,7 +185,7 @@ mae_model = mean_absolute_error(test.next_wait, forecast)`}
         </Module>
 
         <Module id="M7" title="Archetypes" page={{ href: '/brief/gbr/', label: 'a country brief' }}
-          idea="Group countries that behave alike, so each group gets one prescription instead of 32."
+          idea={<><Gloss k="archetypes">Archetypes</Gloss> group countries that behave alike, so each group gets one prescription instead of 32.</>}
           how={<>k means: standardise every feature so dollars do not swamp index points; place k centres; assign each country to its nearest centre; move each centre to the middle of its group; repeat until nothing moves. The silhouette score measures how cleanly the groups separate. Scores were close for k = 3 to 6, so we used k = {arch.k}, the most groups that still read as one plain sentence each.</>}
           code={`Z = StandardScaler().fit_transform(features)
 for k in range(3, 7):

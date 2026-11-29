@@ -6,6 +6,7 @@ import { ChartFrame } from '@/components/ui/ChartFrame'
 import { Formula } from '@/components/ui/Formula'
 import { Segmented } from '@/components/ui/Segmented'
 import { Term } from '@/components/ui/Term'
+import { Gloss } from '@/components/ui/Gloss'
 import { cn } from '@/lib/cn'
 import { num } from '@/lib/format'
 import type { FrontierData, InputKey } from '@/lib/types'
@@ -59,7 +60,7 @@ export function FrontierView({ f }: { f: FrontierData }) {
 
       <div className="border-t-2 border-ink-500">
         <div className="pb-4 pt-4">
-          <h3 className="text-h3">Where do inputs sit above what the results need?</h3>
+          <h3 className="text-h3">Where do inputs sit above what the results need? <span className="text-small font-normal text-slate-500">(<Gloss k="slack">input slack</Gloss>)</span></h3>
           <p className="mt-1 text-small text-slate-500">Least efficient first. Slack is the amount of each input the frontier says could go, for the same results, {mode === 'global' ? 'against all systems' : 'scored against income peers'}.</p>
         </div>
         <div className="max-h-[560px] overflow-auto">

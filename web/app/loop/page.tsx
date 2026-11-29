@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Gloss } from '@/components/ui/Gloss'
 import { NextStep, PageHeader, Section } from '@/components/layout/PageHeader'
 import { CorrBars } from '@/components/charts/Bars'
 import { CoefPlot } from '@/components/charts/CoefPlot'
@@ -28,7 +29,7 @@ export default function LoopPage() {
       <PageHeader
         eyebrow="The Loop"
         finding="Where waiting lists grew, staff burnout rose the following year, and vacancies rose with it."
-        lede={<>Inside each region, burnout rose and fell with the waiting list (r = {corr(loop.within_region.burnout_wait)}). The queue tended to move first: this year&apos;s growth in waits went with next year&apos;s rise in burnout (r = {corr(ll.queue_to_burnout.r)}), and the reverse order was weaker (r = {corr(ll.burnout_to_queue.r)}).</>}
+        lede={<><Gloss k="within">Inside each region</Gloss>, burnout rose and fell with the waiting list (<Gloss k="r">r</Gloss> = {corr(loop.within_region.burnout_wait)}). The queue tended to <Gloss k="leadlag">move first</Gloss>: this year&apos;s growth in waits went with next year&apos;s rise in burnout (r = {corr(ll.queue_to_burnout.r)}), and the reverse order was weaker (r = {corr(ll.burnout_to_queue.r)}).</>}
       />
 
       <LoopExplorer loop={loop} labels={loopLabels(loop)} />
@@ -90,6 +91,7 @@ export default function LoopPage() {
       </Section>
 
       <Section kicker="Model" title="Each region compared with itself over time">
+        <p className="-mt-3 mb-6 max-w-3xl text-small text-slate-700">A <Gloss k="fixed">fixed effects regression</Gloss> compares each region with itself. Each dot is a <Gloss k="coef">coefficient</Gloss>, the band its <Gloss k="interval">90% interval</Gloss>, and the <Gloss k="p">p value</Gloss> says how likely the link is to be chance.</p>
         <div className="grid gap-6 lg:grid-cols-2">
           <ChartFrame title="What is associated with longer elective waits?" subtitle={`Fixed effects regression, ${loop.models.wait.n.toLocaleString('en-GB')} region years. Region and year effects removed.`}>
             <CoefPlot coefs={loop.models.wait.coefficients} unit="weeks of wait" />
