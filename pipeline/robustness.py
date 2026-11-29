@@ -18,7 +18,7 @@ import pandas as pd
 
 from .config import SEED
 from .load import Data
-from .loop import RECOVERY_DRIVERS, panel, recovery_frame
+from .loop import RECOVERY_DRIVERS, fixed_effects, panel, recovery_frame
 
 N_PERM = 1000
 N_BOOT = 2000
@@ -81,6 +81,74 @@ def leave_one_out(f: pd.DataFrame, names: dict) -> dict:
     return {"min": lo["r"], "min_without": lo["name"], "max": hi["r"], "max_without": hi["name"], "all_positive": all(x["r"] > 0 for x in rows), "rows": rows}
 
 
+def drivers_from(p: pd.DataFrame) -> pd.DataFrame:
+    """Share of the 2021 waits shock still present in 2024, and the four drivers, from a frame pivoted by year."""
+    W = p.elective_wait_weeks
+    return pd.DataFrame({
+        "share": (W[2024] - W[2019]) / (W[2021] - W[2019]),
+        "vacancy_rise": p.vacancy_rate_pct[2024] - p.vacancy_rate_pct[2019],
+        "burnout_rise": p.burnout_index[2024] - p.burnout_index[2019],
+        "spend_level": p.health_spend_per_capita_usd[2024],
+        "beds_change": p.beds_per_1000[2024] - p.beds_per_1000[2019],
+    })
+
+
+def region_frame(d: Data) -> pd.DataFrame:
+    """One row per region (212): its own share of the waits shock left in 2024 and its own drivers."""
+    f = drivers_from(d.year.pivot(index="system_id", columns="year"))
+    f["iso3"] = d.year.groupby("system_id").iso3.first()
+    return f
+
+
+def unweighted_country_frame(d: Data) -> pd.DataFrame:
+    """Country values as the simple mean of their regions, so every region counts the same."""
+    cols = ["elective_wait_weeks", "vacancy_rate_pct", "burnout_index", "health_spend_per_capita_usd", "beds_per_1000"]
+    return drivers_from(d.year.groupby(["iso3", "year"])[cols].mean().unstack())
+
+
+def tested(f: pd.DataFrame, rng: np.random.Generator) -> dict:
+    y = f.share.to_numpy()
+    out = {}
+    for key in RECOVERY_DRIVERS:
+        perm, boot = permutation(f[key].to_numpy(), y, rng), bootstrap(f[key].to_numpy(), y, rng)
+        out[key] = {"r": perm["r"], "p_two_sided": perm["p_two_sided"], "as_strong": perm["as_strong"],
+                    "lo": boot["lo"], "hi": boot["hi"], "excludes_zero": boot["excludes_zero"]}
+    return {"n": int(len(f)), "drivers": out}
+
+
+def plain_r(f: pd.DataFrame) -> dict:
+    return {k: round(corr(f[k].to_numpy(), f.share.to_numpy()), 3) for k in RECOVERY_DRIVERS}
+
+
+def uk_check(d: Data) -> dict:
+    """Is it just the UK? The recovery correlations unweighted, by region, and without the UK; and the
+    fixed effects vacancy coefficient without the UK and across every leave one country out refit."""
+    rng = np.random.default_rng(SEED)
+    weighted, unweighted, region = recovery_frame(d), unweighted_country_frame(d), region_frame(d)
+    y = panel(d)
+    full = fixed_effects(y, "elective_wait_weeks")
+    refits = []
+    for iso in sorted(y.iso3.unique()):
+        f = fixed_effects(y[y.iso3 != iso], "elective_wait_weeks")
+        refits.append({"iso3": iso, "coef": float(f.params["vacancy_rate_pct"]), "p": float(f.pvalues["vacancy_rate_pct"])})
+    names = d.country.set_index("iso3").country_name.to_dict()
+    lo, hi = min(refits, key=lambda x: x["coef"]), max(refits, key=lambda x: x["coef"])
+    gbr = next(x for x in refits if x["iso3"] == "GBR")
+    return {
+        "country_weighted": {"all": plain_r(weighted), "without_gbr": plain_r(weighted.drop("GBR")), "n": int(len(weighted))},
+        "country_unweighted": {"all": plain_r(unweighted), "without_gbr": plain_r(unweighted.drop("GBR")), "n": int(len(unweighted))},
+        "region": tested(region, rng),
+        "region_without_gbr": tested(region[region.iso3 != "GBR"], rng),
+        "fe_vacancy": {
+            "coef": round(float(full.params["vacancy_rate_pct"]), 4), "p": round(float(full.pvalues["vacancy_rate_pct"]), 3),
+            "coef_without_gbr": round(gbr["coef"], 4), "p_without_gbr": round(gbr["p"], 3),
+            "loo_min": round(lo["coef"], 4), "loo_min_without": names[lo["iso3"]], "loo_min_p": round(lo["p"], 3),
+            "loo_max": round(hi["coef"], 4), "loo_max_without": names[hi["iso3"]], "loo_max_p": round(hi["p"], 3),
+            "loo_all_p_below_05": all(x["p"] < 0.05 for x in refits),
+        },
+    }
+
+
 def build(d: Data) -> dict:
     rng = np.random.default_rng(SEED)
     f = recovery_frame(d)
@@ -92,4 +160,4 @@ def build(d: Data) -> dict:
         checks.append({"key": key, "label": label, "placebo": key in ("spend_level", "beds_change"),
                        "permutation": permutation(x, y, rng), "bootstrap": bootstrap(x, y, rng)})
     return {"countries": int(len(f)), "seed": SEED, "checks": checks, "direction": direction(d, rng),
-            "leave_one_out": leave_one_out(f, names)}
+            "leave_one_out": leave_one_out(f, names), "uk_check": uk_check(d)}

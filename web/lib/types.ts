@@ -109,6 +109,15 @@ export interface RobustnessData {
   countries: number; seed: number; checks: RobustCheck[]
   direction: { waits_then_burnout: number; burnout_then_waits: number; difference: number; lo: number; hi: number; excludes_zero: boolean; pairs: number; regions: number; n: number }
   leave_one_out: { min: number; min_without: string; max: number; max_without: string; all_positive: boolean; rows: { iso3: Iso3; name: string; r: number }[] }
+  uk_check: UkCheck
+}
+type DriverR = Record<'vacancy_rise' | 'burnout_rise' | 'spend_level' | 'beds_change', number>
+export interface RegionTest { n: number; drivers: Record<keyof DriverR, { r: number; p_two_sided: number; as_strong: number; lo: number; hi: number; excludes_zero: boolean }> }
+export interface UkCheck {
+  country_weighted: { all: DriverR; without_gbr: DriverR; n: number }
+  country_unweighted: { all: DriverR; without_gbr: DriverR; n: number }
+  region: RegionTest; region_without_gbr: RegionTest
+  fe_vacancy: { coef: number; p: number; coef_without_gbr: number; p_without_gbr: number; loo_min: number; loo_min_without: string; loo_min_p: number; loo_max: number; loo_max_without: string; loo_max_p: number; loo_all_p_below_05: boolean }
 }
 
 export interface ArchetypeGroup { id: number; name: string; prescription: string; members: Iso3[]; profile: Record<string, number>; means: Record<string, number> }

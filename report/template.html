@@ -154,7 +154,7 @@
   <p class="src">{{ SOURCE }}</p></div>
   <p>One more point of vacancy went with {{ num(coef_w.vacancy_rate_pct.coef, 3) }} more weeks of wait (p = {{ num(coef_w.vacancy_rate_pct.p, 3) }}); one more nurse per 1,000 with {{ num(-coef_w.nurses_per_1000.coef, 2) }} fewer weeks (p = {{ num(coef_w.nurses_per_1000.p, 3) }}). Spend was not significant (p = {{ num(coef_w.log_spend.p, 2) }}). Beds carry a positive sign for waits because beds and waits both drifted down over the same years; we read that as a shared trend, not as beds lengthening waits.</p>
   {{ fig('m2_recovery_drivers', 'Recovery travelled with the workforce: the backlog left in 2024 moved with the rise in vacancies and burnout, not with spend or beds.', '58%') }}
-  <p><b>Is the finding real?</b> Only {{ ck.vacancy_rise.permutation.as_strong }} of 1,000 random shuffles matched the vacancy link (p = {{ num(ck.vacancy_rise.permutation.p_two_sided, 3) }}), leaving any one country out keeps it between {{ num(rb.leave_one_out.min, 2) }} and {{ num(rb.leave_one_out.max, 2) }}, and waits lead burnout, not the reverse. But its 95% interval crosses zero. All five checks are in Section 11.</p>
+  <p><b>Is the finding real?</b> Only {{ ck.vacancy_rise.permutation.as_strong }} of 1,000 random shuffles matched the vacancy link (p = {{ num(ck.vacancy_rise.permutation.p_two_sided, 3) }}), leaving any one country out keeps it between {{ num(rb.leave_one_out.min, 2) }} and {{ num(rb.leave_one_out.max, 2) }}, and waits lead burnout, not the reverse. But its 95% interval crosses zero. Without the United Kingdom the link across countries and regions mostly disappears. All six checks are in Section 11.</p>
   <h2>Build your own pipeline first; hire from abroad fairly</h2>
   <p>In {{ rec.year }}, {{ share(rec.countries[0].share / 100) }} of {{ rec.countries[0].name }}&rsquo;s doctors and {{ share(rec.countries[1].share / 100) }} of {{ rec.countries[1].name }}&rsquo;s trained abroad, against an average of {{ pct(rec_group['High income'].mean) }} across high income systems and {{ pct(rec_group['Lower middle income'].mean) }} across lower middle income systems. The share is almost flat over time (it moved {{ num(rec.mean_abs_change_2019_2024, 2) }} points on average from 2019 to 2024), so these are levels that describe each system, not evidence that recruitment drove recovery. Our recommendation: build your own pipeline first; hire from abroad fairly.</p>
   {{ fig('m2_recruitment', 'Some of the best staffed systems rely on doctors trained abroad; lower income systems train almost all of their own.', '48%') }}
@@ -281,7 +281,7 @@
       ('Retain example ' ~ num(-retain_eg, 2) ~ ' weeks', 'M2 coefficients applied to minus 3 points of vacancy and plus 1 nurse per 1,000', '2024 baseline', 'Population weighted', 'M8'),
     ] %}<tr><td>{{ row[0] }}</td><td>{{ row[1] }}</td><td>{{ row[2] }}</td><td>{{ row[3] }}</td><td>{{ row[4] }}</td></tr>{% endfor %}
   </tbody></table></div>
-  <p><b>Validation (M9).</b> Row counts are checked after every join ({{ num(5936) }} quarter rows, {{ num(1484) }} year rows). Every headline number is recomputed by a second route straight from the raw files: {{ matches }} checks match and {{ misses }} fail in the current log. Regression coefficients are refitted 32 times, leaving one country out each time. Thirty four automated tests cover the joins, the resilience triangle on a hand made series, DEA on a toy case, the waste arithmetic by hand and the early warning model&rsquo;s leakage, SHAP and baseline checks, the cost ranges against their cited costs per bed day, and every robustness number.</p>
+  <p><b>Validation (M9).</b> Row counts are checked after every join ({{ num(5936) }} quarter rows, {{ num(1484) }} year rows). Every headline number is recomputed by a second route straight from the raw files: {{ matches }} checks match and {{ misses }} fail in the current log. Regression coefficients are refitted 32 times, leaving one country out each time. Thirty seven automated tests cover the joins, the resilience triangle on a hand made series, DEA on a toy case, the waste arithmetic by hand and the early warning model&rsquo;s leakage, SHAP and baseline checks, the cost ranges against their cited costs per bed day, and every robustness number.</p>
 </section>
 
 {# 11. Limitations #}
@@ -301,21 +301,23 @@
     <li><b>Weak archetype structure.</b> Silhouette scores are low at every k. The groups are a starting point for a conversation, not a classification.</li>
     <li><b>Recovery status by formula.</b> By its own formula the United Kingdom&rsquo;s waits read as Stalled ({{ share(gbr_w.unrecovered) }} of the shock left), not Worse than peak, because its 2024 average sits just under its worst quarter. Its rise after 2021 is reported separately.</li>
   </ul>
-  <h2>Is the finding real? Five checks</h2>
-  <p>The data is synthetic, so the vacancy link could simply have been built in, or be a fluke of 32 countries. Five checks, all with a fixed seed ({{ rb.seed }}), test it. Four pass; the bootstrap interval does not.</p>
+  <h2>Is the finding real? Six checks</h2>
+  <p>The data is synthetic, so the vacancy link could simply have been built in, or be a fluke of 32 countries. Six checks, all with a fixed seed ({{ rb.seed }}), test it. Four pass. Two do not: the bootstrap interval, and the test of whether the link is just the United Kingdom.</p>
   <div class="tablewrap"><div class="cap"><span class="fig"></span>Five robustness checks. Permutation: 1,000 shuffles across countries, p = (as strong + 1) / 1,001. Bootstrap: 2,000 redraws of countries; direction: of whole regions.</div>
   <table class="compact"><thead><tr><th style="width: 22%">Check</th><th>Result</th><th style="width: 17%">Passes?</th></tr></thead><tbody>
     <tr><td>a. Permutation</td><td>Vacancy: {{ ck.vacancy_rise.permutation.as_strong }} of 1,000 shuffles as strong, p = {{ num(ck.vacancy_rise.permutation.p_two_sided, 3) }}. Burnout: p = {{ num(ck.burnout_rise.permutation.p_two_sided, 3) }} (one sided {{ num(ck.burnout_rise.permutation.p_one_sided, 3) }}).</td><td>Yes for vacancy</td></tr>
     <tr><td>b. Bootstrap 95% intervals</td><td>{% for c in rb.checks %}{{ c.label | replace(', 2019 to 2024', '') | replace(' in 2024, USD', '') | replace(' per 1,000', '') }} {{ prose(c.permutation.r) }} ({{ prose(c.bootstrap.lo) }} to {{ prose(c.bootstrap.hi) }}){{ '; ' if not loop.last else '.' }}{% endfor %}</td><td><b>No.</b> All cross zero</td></tr>
     <tr><td>c. Direction</td><td>Waits then burnout {{ num(rb.direction.waits_then_burnout, 2) }}; burnout then waits {{ num(rb.direction.burnout_then_waits, 2) }}; difference {{ num(rb.direction.difference, 2) }} ({{ num(rb.direction.lo, 2) }} to {{ num(rb.direction.hi, 2) }}), {{ num(rb.direction.pairs) }} pairs.</td><td>Yes. Waits come first</td></tr>
     <tr><td>d. Leave one country out</td><td>Vacancy r from {{ num(rb.leave_one_out.min, 2) }} (without {{ 'the ' if rb.leave_one_out.min_without == 'United Kingdom' }}{{ rb.leave_one_out.min_without }}) to {{ num(rb.leave_one_out.max, 2) }} (without {{ rb.leave_one_out.max_without }}), 32 runs. Never negative.</td><td>Yes</td></tr>
+    {% set u = rb.uk_check %}{% set r0 = u.region_without_gbr.drivers %}
+    <tr><td>f. Is it just the UK?</td><td>Vacancy r across 212 regions {{ num(u.region.drivers.vacancy_rise.r, 2) }} (p = {{ num(u.region.drivers.vacancy_rise.p_two_sided, 3) }}); without UK regions {{ num(r0.vacancy_rise.r, 2) }} (p = {{ num(r0.vacancy_rise.p_two_sided, 3) }}, {{ prose(r0.vacancy_rise.lo) }} to {{ num(r0.vacancy_rise.hi, 2) }}); 31 countries without the UK {{ num(u.country_weighted.without_gbr.vacancy_rise, 2) }}, or {{ num(u.country_unweighted.without_gbr.vacancy_rise, 2) }} unweighted. Without the UK, spend is the clearest link ({{ prose(r0.spend_level.r) }}, p = {{ num(r0.spend_level.p_two_sided, 3) }}). Fixed effects vacancy {{ num(u.fe_vacancy.coef, 4) }} (p = {{ num(u.fe_vacancy.p, 3) }}); without the UK {{ num(u.fe_vacancy.coef_without_gbr, 4) }} (p = {{ num(u.fe_vacancy.p_without_gbr, 3) }}); leaving out each country {{ num(u.fe_vacancy.loo_min, 4) }} to {{ num(u.fe_vacancy.loo_max, 4) }}.</td><td><b>No.</b> The cross country link rests on the UK</td></tr>
     <tr><td>e. Placebo</td><td>Spend p = {{ num(ck.spend_level.permutation.p_two_sided, 3) }}; beds p = {{ num(ck.beds_change.permutation.p_two_sided, 3) }}.</td><td>Yes. Neither passes</td></tr>
   </tbody></table><p class="src">{{ SOURCE }}</p></div>
-  <p>Read 0.46 as a clear direction, not a precise effect. The data is synthetic, so these checks show the pattern is consistent and not driven by one country or by chance. They cannot prove cause. On real data, these checks are the first thing a health board should rerun.</p>
+  <p>The data is synthetic, so these checks show the pattern is not chance, but across countries it rests largely on one country, the United Kingdom. They cannot prove cause. On real data, these checks are the first thing a health board should rerun.</p>
 </section>
 
 {# 12. Implementation and scale; 13. Team #}
-<section class="flow" style="margin-top: 18pt">
+<section class="flow" style="margin-top: 10pt">
   {{ kicker('12', 'flask', 'Implementation and scale') }}
   <h1>From synthetic data to a real board pack</h1>
   <p><b>Who uses it.</b> A regional health authority board and its executive team: the chief people officer for workforce actions, the medical director and chief nurse for readmissions and stays, the director of estates and finance for beds, and the performance committee for the quarterly watch list.</p>
@@ -324,11 +326,8 @@
   <p><b>A 90 day pilot.</b> Days 1 to 30: map one region&rsquo;s published feeds to the five tables and rerun the pipeline. Days 31 to 60: compare the Shock Ledger and Load Index with the board&rsquo;s own performance reports and tune the occupancy assumption to local data. Days 61 to 90: put the watch list and the Retain vs Buy view in the board pack for one quarter and track the forecast error against the simple rule.</p>
   <p><b>Privacy.</b> Allostat uses only aggregate data at region level. It holds no patient records and needs none.</p>
 
-  <div style="margin-top: 18pt">{{ kicker('13', 'people', 'Team, roles and how we used AI') }}</div>
-  <h2 style="margin-top: 2pt">Team 351</h2>
-  <ul class="tight">
-    <li><b>Michelle Nifemi Olumide</b>: clinical framing, analysis, product, report and pitch.</li>
-  </ul>
+  <div style="margin-top: 10pt">{{ kicker('13', 'people', 'Team, roles and how we used AI') }}</div>
+  <p style="margin-top: 4pt"><b>Team 351. Michelle Nifemi Olumide</b>: clinical framing, analysis, product, report and pitch.</p>
   <h2>How we used AI</h2>
   <p>An AI coding assistant helped write the pipeline and app code, draft chart and page copy, and research footprint factor sources. I set the questions, framing and design rules, and checked every headline number against an independent recomputation (see validation_log.md).</p>
   <p class="small">Live app: <a href="{{ APP_URL }}">{{ APP_URL }}</a>. Code, notebook, data and this report&rsquo;s source: <a href="{{ REPO_URL }}">{{ REPO_URL }}</a>.</p>

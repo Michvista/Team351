@@ -282,3 +282,33 @@ def test_carbon_range_uses_both_cited_factors(wst):
     carbon = next(f for f in wst["factors"] if f["key"] == "carbon_kg")
     assert carbon["value"] == 37.9 and any("45 kg" in s["note"] for s in carbon["sources"])
     assert uk["co2e_t_high"] == pytest.approx(10_249_168 * 45 / 1000, abs=0.5) and uk["co2e_t_high"] > uk["co2e_t"]
+
+
+# Is it just the UK?
+def test_uk_check_country_level(rob):
+    u = rob["uk_check"]
+    assert u["country_weighted"]["all"]["vacancy_rise"] == pytest.approx(0.463, abs=0.001)
+    assert u["country_weighted"]["without_gbr"]["vacancy_rise"] == pytest.approx(rob["leave_one_out"]["min"], abs=0.001)
+    assert u["country_unweighted"]["all"]["vacancy_rise"] == pytest.approx(0.435, abs=0.001)
+    assert u["country_unweighted"]["without_gbr"]["vacancy_rise"] == pytest.approx(0.103, abs=0.001)
+
+
+def test_uk_check_region_level(d, rob):
+    u = rob["uk_check"]
+    assert u["region"]["n"] == 212 and u["region_without_gbr"]["n"] == 200
+    v, v0 = u["region"]["drivers"]["vacancy_rise"], u["region_without_gbr"]["drivers"]["vacancy_rise"]
+    assert v["r"] == pytest.approx(0.30, abs=0.005) and v["p_two_sided"] < 0.05 and v["excludes_zero"]
+    assert v0["r"] == pytest.approx(0.078, abs=0.005) and v0["p_two_sided"] > 0.05 and not v0["excludes_zero"]
+    f = robustness.region_frame(d)
+    assert f.share.notna().all() and (f.vacancy_rise.std() > 0)
+    for block in (u["region"], u["region_without_gbr"]):
+        for x in block["drivers"].values():
+            assert x["lo"] <= x["r"] <= x["hi"] and x["p_two_sided"] == pytest.approx((x["as_strong"] + 1) / 1001, abs=1e-4)
+
+
+def test_uk_check_fixed_effects(d, rob):
+    fe = rob["uk_check"]["fe_vacancy"]
+    wait = {c["term"]: c for c in loop.build(d)["models"]["wait"]["coefficients"]}["vacancy_rate_pct"]
+    assert fe["coef"] == pytest.approx(wait["coef"], abs=1e-4) and fe["coef"] == pytest.approx(0.0666, abs=1e-4)
+    assert fe["loo_min"] <= fe["coef_without_gbr"] <= fe["loo_max"] and fe["loo_min"] > 0
+    assert fe["p_without_gbr"] == pytest.approx(0.088, abs=0.001) and not fe["loo_all_p_below_05"]

@@ -43,8 +43,26 @@ The [robustness page](https://team351-allostat.vercel.app/robustness/) and `pipe
 | c. Direction, 1,060 region year pairs, regions redrawn 2,000 times | Waits then burnout 0.46; burnout then waits 0.18; difference 0.28 (0.20 to 0.35). | Yes. Waits come first. |
 | d. Leave one country out, 32 runs | Vacancy r ranges from 0.15 (without the UK) to 0.55 (without Sweden). Never negative. | Yes |
 | e. Placebo on spend and beds | Spend p = 0.309, beds p = 0.751. | Yes, neither passes |
+| f. Is it just the UK? | See the table below. | **No.** The cross country link rests on the UK |
 
-The data is synthetic, so these checks show the pattern is consistent and not driven by one country or by chance. They cannot prove cause. On real data, this page is the first thing a health board should rerun.
+### Is it just the UK?
+
+The UK had the largest vacancy rise and the only waits that got worse after 2021, so it can pull a 32 point correlation on its own. Correlation with the share of the waits shock still present in 2024 (region level: p from 1,000 shuffles, 95% interval from 2,000 redraws, seed 42):
+
+| Version | Vacancy rise | Burnout rise | Spend 2024 | Beds change |
+| :-- | --: | --: | --: | --: |
+| 32 countries, population weighted (main result) | 0.46 | 0.36 | minus 0.20 | 0.05 |
+| 32 countries, plain average of regions | 0.44 | 0.40 | minus 0.20 | minus 0.01 |
+| 31 countries without the UK, weighted | 0.15 | minus 0.04 | minus 0.38 | 0.05 |
+| 31 countries without the UK, plain average | 0.10 | 0.04 | minus 0.37 | minus 0.06 |
+| 212 regions | 0.30 (p 0.001; 0.13 to 0.45) | 0.25 (p 0.003; 0.11 to 0.37) | minus 0.16 (p 0.028; minus 0.23 to minus 0.10) | minus 0.02 (p 0.767) |
+| 200 regions without the UK | 0.08 (p 0.282; minus 0.07 to 0.22) | 0.05 (p 0.440) | minus 0.26 (p 0.002; minus 0.35 to minus 0.17) | minus 0.13 (p 0.082) |
+
+Fixed effects waits model, vacancy coefficient: 0.0666 weeks per point (p = 0.049) with all 32; 0.0691 (p = 0.088) without the UK; 0.0491 (without Malawi, p = 0.092) to 0.0784 (without China, p = 0.018) across the 32 leave one country out refits.
+
+What it shows: across countries and regions the staff link to recovery rests largely on the UK, and without it higher spend is the clearest link to less backlog left. Inside each region over time the vacancy effect keeps its size, but without the UK it is no longer significant at the 5% level. Region level p values treat regions as independent, so they are optimistic.
+
+The data is synthetic, so these checks show the pattern is not chance, but across countries it rests largely on one country, the United Kingdom. They cannot prove cause. On real data, this page is the first thing a health board should rerun.
 
 ## Key terms in plain words
 
@@ -177,7 +195,7 @@ jupyter notebook notebooks/allostat_analysis.ipynb
 
 `pipeline.export` exits with an error if any validation check fails or the JSON passes 1.5 MB. Random seeds are fixed, so a rerun gives the same numbers.
 
-Run the automated tests (34, about 20 seconds):
+Run the automated tests (37, about 40 seconds):
 
 ```bash
 python -m pytest -q tests
@@ -241,7 +259,7 @@ The raw tables and their dictionary are in `data/`. Processed tables are in `dat
 ## Limitations
 
 - Every figure is simulated; patterns show how the scenario was built.
-- All relationships are associations, not proof of cause. With 32 countries, the bootstrap intervals for the recovery correlations all cross zero.
+- All relationships are associations, not proof of cause. With 32 countries, the bootstrap intervals for the recovery correlations all cross zero, and without the UK the staff link to recovery across countries mostly disappears.
 - Costs per bed day come from different years than the simulated 2024 bed days and are not inflation adjusted. WHO-CHOICE figures are 2010 model estimates and lower bounds.
 - Disease rates are crude, except diabetes; older countries look sicker.
 - Readmissions stand in for failed or unsafe stays; there is no infection or hygiene data.

@@ -49,7 +49,7 @@ export default function FrontDoor() {
   const pages = [
     ['/ledger/', 'Shock Ledger', 'How deep each system fell, when it turned, and how much of the shock is left.'],
     ['/loop/', 'The Loop', 'How waits, burnout and vacancies moved together inside each region.'],
-    ['/robustness/', 'Is the finding real?', 'Five checks on the staff finding: shuffles, intervals, direction, one country out, placebo.'],
+    ['/robustness/', 'Is the finding real?', 'Six checks on the staff finding: shuffles, intervals, direction, one country out, placebo, and the UK on its own.'],
     ['/simulate/', 'Retain vs Buy', 'Refill posts or add beds for any of the 32 systems, with the footprint of each.'],
     ['/load/', 'Load Index', 'Accumulated strain against each region’s own past, and a 2025 watch list.'],
     ['/frontier/', 'Efficiency Frontier', 'Care delivered for the money, staff and beds put in.'],
