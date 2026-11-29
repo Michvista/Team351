@@ -60,9 +60,9 @@
     <li><div class="big">{{ share(s.headline.regions_wait_recovered, 1) }}<small>of 212 regions recovered waits</small></div>
       <div><b>Only {{ share(s.headline.regions_wait_recovered, 1) }} of regions are back within 5% of their 2019 elective wait.</b> The mean wait went from {{ num(wy[2019], 1) }} weeks in 2019 to {{ num(wy[2021], 1) }} in 2021 and stood at {{ num(wy[2024], 1) }} in 2024. The United Kingdom is the only system whose waits rose after 2021: {{ num(s.headline.uk_wait['2021'], 1) }} weeks to {{ num(s.headline.uk_wait['2024'], 1) }}.</div></li>
     <li><div class="big">r = {{ num(rc.vacancy_rise, 2) }}<small>vacancy rise and backlog left</small></div>
-      <div><b>Recovery travelled with the workforce, not with spend or beds.</b> Across 32 countries, the share of the 2021 backlog still present in 2024 moved with the rise in vacancies (r = {{ num(rc.vacancy_rise, 2) }}) and burnout (r = {{ num(rc.burnout_rise, 2) }}), not with spend per person (r = {{ prose(rc.spend_level) }}) or the change in beds (r = {{ num(rc.beds_change, 2) }}). Inside regions, a growing queue went with rising burnout the next year (r = {{ num(ll.queue_to_burnout.r, 2) }}).</div></li>
+      <div><b>Recovery travelled with the workforce, not with spend or beds.</b> Across 32 countries, the share of the 2021 backlog still present in 2024 moved with the rise in vacancies (r = {{ num(rc.vacancy_rise, 2) }}) and burnout (r = {{ num(rc.burnout_rise, 2) }}), not with spend per person (r = {{ prose(rc.spend_level) }}) or the change in beds (r = {{ num(rc.beds_change, 2) }}). Inside regions, a growing queue went with rising burnout the next year (r = {{ num(ll.queue_to_burnout.r, 2) }}). Only {{ ck.vacancy_rise.permutation.as_strong }} of 1,000 random shuffles matched the vacancy link (p = {{ num(ck.vacancy_rise.permutation.p_two_sided, 3) }}), but with 32 countries its 95% interval ({{ prose(ck.vacancy_rise.bootstrap.lo) }} to {{ num(ck.vacancy_rise.bootstrap.hi, 2) }}) crosses zero: the direction is clear, the size is not.</div></li>
     <li><div class="big">{{ big(gw.avoidable_bed_days) }}<small>avoidable UK bed days, 2024</small></div>
-      <div><b>Avoidable bed days are capacity already paid for.</b> Against the best quarter of its income group on readmissions and length of stay, {{ share(gw.avoidable_share, 1) }} of United Kingdom bed days were avoidable in 2024, about {{ big(gbr_beds_freed) }} beds&rsquo; worth, at an assumed {{ num(occ * 100) }}% occupancy. Across the 32 systems the share is {{ share(share_ex) }} excluding Japan and South Korea, whose long stays include long term care.</div></li>
+      <div><b>Avoidable bed days are capacity already paid for.</b> Against the best quarter of its income group on readmissions and length of stay, {{ share(gw.avoidable_share, 1) }} of United Kingdom bed days were avoidable in 2024, about {{ big(gbr_beds_freed) }} beds&rsquo; worth, at an assumed {{ num(occ * 100) }}% occupancy. At GBP {{ costs.uk.low }} to GBP {{ costs.uk.high }} per bed day that is <b>{{ gbp(nhs.low) }} to {{ gbp(nhs.high) }} a year</b>, plus {{ num(use.hazardous_waste_t) }} t of hazardous waste and {{ num(use.co2e_t) }} t CO2e. Across the 32 systems the share is {{ share(share_ex) }} excluding Japan and South Korea, whose long stays include long term care.</div></li>
   </ol>
   <div class="reco"><b>Headline recommendation: retain before you buy.</b> Protect and refill the workforce first, recover avoidable bed days second, and buy new physical capacity last. A retained nurse adds capacity with almost no new material footprint; a new bed is a procurement event for its whole life.</div>
   <p class="small">Allostat is a live command centre built on this analysis: <a href="{{ APP_URL }}">{{ APP_URL | replace('https://', '') }}</a>. Every number in this report is computed by the open pipeline in the repository and checked a second way (Section 10). These are associations in simulated data, not proof of cause.</p>
@@ -153,10 +153,11 @@
   </tbody></table>
   <p class="src">{{ SOURCE }}</p></div>
   <p>One more point of vacancy went with {{ num(coef_w.vacancy_rate_pct.coef, 3) }} more weeks of wait (p = {{ num(coef_w.vacancy_rate_pct.p, 3) }}); one more nurse per 1,000 with {{ num(-coef_w.nurses_per_1000.coef, 2) }} fewer weeks (p = {{ num(coef_w.nurses_per_1000.p, 3) }}). Spend was not significant (p = {{ num(coef_w.log_spend.p, 2) }}). Beds carry a positive sign for waits because beds and waits both drifted down over the same years; we read that as a shared trend, not as beds lengthening waits.</p>
-  {{ fig('m2_recovery_drivers', 'Recovery travelled with the workforce: the backlog left in 2024 moved with the rise in vacancies and burnout, not with spend or beds.') }}
+  {{ fig('m2_recovery_drivers', 'Recovery travelled with the workforce: the backlog left in 2024 moved with the rise in vacancies and burnout, not with spend or beds.', '58%') }}
+  <p><b>Is the finding real?</b> Only {{ ck.vacancy_rise.permutation.as_strong }} of 1,000 random shuffles matched the vacancy link (p = {{ num(ck.vacancy_rise.permutation.p_two_sided, 3) }}), leaving any one country out keeps it between {{ num(rb.leave_one_out.min, 2) }} and {{ num(rb.leave_one_out.max, 2) }}, and waits lead burnout, not the reverse. But its 95% interval crosses zero. All five checks are in Section 11.</p>
   <h2>Build your own pipeline first; hire from abroad fairly</h2>
   <p>In {{ rec.year }}, {{ share(rec.countries[0].share / 100) }} of {{ rec.countries[0].name }}&rsquo;s doctors and {{ share(rec.countries[1].share / 100) }} of {{ rec.countries[1].name }}&rsquo;s trained abroad, against an average of {{ pct(rec_group['High income'].mean) }} across high income systems and {{ pct(rec_group['Lower middle income'].mean) }} across lower middle income systems. The share is almost flat over time (it moved {{ num(rec.mean_abs_change_2019_2024, 2) }} points on average from 2019 to 2024), so these are levels that describe each system, not evidence that recruitment drove recovery. Our recommendation: build your own pipeline first; hire from abroad fairly.</p>
-  {{ fig('m2_recruitment', 'Some of the best staffed systems rely on doctors trained abroad; lower income systems train almost all of their own.', '72%') }}
+  {{ fig('m2_recruitment', 'Some of the best staffed systems rely on doctors trained abroad; lower income systems train almost all of their own.', '48%') }}
 </section>
 
 {# 5. Wastage and procurement #}
@@ -169,31 +170,36 @@
   {{ fig('m4_frontier', 'More money did not buy more care: several of the highest spenders sit far below the frontier.', '70%') }}
   <h2>Hidden Waste</h2>
   <p>There are no supply or waste columns in the data, so we derive avoidable bed days with stated formulas. Admissions = beds &times; 365 &times; occupancy &divide; length of stay, with occupancy assumed at {{ num(occ * 100) }}%. Avoidable readmissions and excess stay are measured against the 25th percentile of the same income group, floored at zero. For the United Kingdom in 2024: {{ big(gw.total_bed_days) }} occupied bed days, of which {{ big(gw.readmission_bed_days) }} from avoidable readmissions and {{ big(gw.excess_stay_bed_days) }} from stays longer than peers, {{ big(gw.avoidable_bed_days) }} in all. That is about {{ big(gbr_beds_freed) }} beds&rsquo; worth of capacity and {{ big(gw.avoidable_bed_days / gw.peer_los) }} more stays a year at the peer length of stay of {{ num(gw.peer_los, 2) }} days, with no procurement. Japan and South Korea report long stays that include long term care, so their excess stay is overstated; beds freed do not depend on the occupancy assumption, bed days scale with it.</p>
-  {{ fig('m5_uk_waterfall', 'A fifth of United Kingdom bed days are avoidable against the best quarter of its income group.', '56%') }}
+  <p><b>What it costs.</b> At GBP {{ costs.uk.low }} per bed day (NHS Improvement reference costs, 2017/18 prices) to GBP {{ costs.uk.high }} (The King&rsquo;s Fund, 2025/26), the {{ num(use.avoidable_bed_days) }} avoidable UK bed days of {{ use.year }} cost <b>{{ gbp(nhs.low) }} to {{ gbp(nhs.high) }} a year</b>. WHO-CHOICE gives a UK cross check of {{ usd(use.cost.who.low) }} to {{ usd(use.cost.who.high) }} (2010 prices) and a lower bound for other systems; {{ who_missing | join(' and ') }} are not published.</p>
+  {{ fig('m5_uk_waterfall', 'A fifth of United Kingdom bed days are avoidable against the best quarter of its income group.', '46%') }}
 </section>
 
 {# 6. Environmental impact: continues on the same page as Hidden Waste #}
 <section class="flow" style="margin-top: 18pt">
   {{ kicker('6', 'leaf', 'Environmental impact') }}
   <h1>Every avoidable bed day has a footprint</h1>
-  <p>An avoidable bed day still uses energy and water and produces clinical waste and carbon; we apply published factors per occupied bed day. Every new bed is a procurement event, from frame and mattress to monitors, consumables, cleaning, energy, water and clinical waste for its whole life, while a retained nurse or doctor adds capacity with almost none of that.</p>
+  <p>An avoidable bed day still uses energy and water and produces clinical waste and carbon; we apply published factors per occupied bed day. Every new bed is a procurement event, from frame and mattress to monitors, consumables, cleaning, energy, water and clinical waste for its whole life, while a retained nurse or doctor adds capacity with almost none of that. Every avoidable bed day consumes staff time, energy, linen and supplies and produces waste. Keeping staff shortens stays, so the same system serves more patients while consuming less. On the high carbon factor (45 kg per bed day) the UK figure rises from {{ num(use.co2e_t) }} t to {{ num(use.co2e_t_high) }} t CO2e.</p>
   <div class="tablewrap keep"><div class="cap"><span class="fig"></span>Yearly footprint of United Kingdom avoidable bed days in 2024, and of adding one bed per 1,000 people ({{ big(new_beds) }} beds, {{ big(new_bed_days) }} bed days a year at {{ num(sim.occupancy * 100) }}% occupancy).</div>
   <table><thead><tr><th>Footprint</th><th class="n">Per bed day</th><th class="n">Avoidable bed days</th><th class="n">One extra bed per 1,000</th><th class="n">Retained staff</th></tr></thead><tbody>
     {% for f in factors %}{% set unit = {'waste_kg': ('t', 1000), 'energy_kwh': ('MWh', 1000), 'water_l': ('m³', 1000), 'carbon_kg': ('t CO2e', 1000)}[f.key] %}
     <tr><td>{{ f.label }}</td><td class="n">{{ num(f.value, 1 if f.value < 10 else 0) }} {{ f.unit | replace(' per bed day', '') }}</td><td class="n">{{ big(footprint_gbr[f.key] / unit[1]) }} {{ unit[0] }}</td><td class="n">{{ big(footprint_new[f.key] / unit[1]) }} {{ unit[0] }}</td><td class="n">none new</td></tr>
     {% endfor %}
   </tbody></table><p class="src">{{ SOURCE }} Factors are published averages applied to simulated bed days.</p></div>
-  <div class="tablewrap"><div class="cap"><span class="fig"></span>Footprint factors and their sources.</div>
-  <table><thead><tr><th style="width: 15%">Factor</th><th style="width: 19%">Value per bed day</th><th>Source, year and link</th></tr></thead><tbody>
+  <div class="tablewrap"><div class="cap"><span class="fig"></span>Footprint and cost factors and their sources.</div>
+  <table class="compact"><thead><tr><th style="width: 15%">Factor</th><th style="width: 19%">Value per bed day</th><th>Source, year and link</th></tr></thead><tbody>
     {% for f in factors %}
     <tr><td>{{ f.label }}</td><td class="mono">{{ num(f.value, 1 if f.value < 10 else 0) }} {{ f.unit | replace(' per bed day', '') }}{% if f.value_lower_income is defined %}; {{ num(f.value_lower_income, 1) }} outside high income{% endif %}</td>
       <td class="srccell">{% for src in f.sources %}<div>{{ src.name }}, {{ src.year }}. {{ src.note }} <a href="{{ src.url }}">{{ src.url }}</a></div>{% endfor %}</td></tr>
     {% endfor %}
+    <tr><td>UK cost</td><td class="mono">GBP {{ costs.uk.low }} to GBP {{ costs.uk.high }}</td>
+      <td class="srccell">{% for src in [costs.uk.low_source, costs.uk.high_source] %}<div>{{ src.name }}, {{ src.year }}. {{ src.note }} <a href="{{ src.url }}">{{ src.url }}</a></div>{% endfor %}</td></tr>
+    <tr><td>Cost, other systems</td><td class="mono">Primary to tertiary hospital, 2010 USD</td>
+      <td class="srccell"><div>{{ costs.who.source.name }}, {{ costs.who.source.year }}. {{ costs.who.source.note }} <a href="{{ costs.who.source.url }}">{{ costs.who.source.url }}</a></div></td></tr>
   </tbody></table></div>
 </section>
 
 {# 7. Early warning and archetypes #}
-<section class="chapter">
+<section class="flow" style="margin-top: 18pt">
   {{ kicker('7', 'load', 'Early warning and archetypes') }}
   <h1>Which regions to watch, and which systems need the same fix</h1>
   <h2>Early warning model</h2>
@@ -223,14 +229,14 @@
 </section>
 
 {# 8. Actionable insights #}
-<section class="chapter">
+<section class="flow" style="margin-top: 18pt">
   {{ kicker('8', 'sliders', 'Actionable insights for the board') }}
   <h1>Five actions, in order</h1>
   <p>In this data, regions that cut vacancies or added nurses saw shorter waits; regions that added beds saw no measurable change in waits, and showed only a weak, uncertain link with ED times (not significant at the 5% level). For the United Kingdom, refilling 3 points of vacancy and adding one nurse per 1,000 is associated with {{ num(-retain_eg, 2) }} fewer weeks of wait, from {{ num(gbr_wait, 1) }} weeks, with no new material footprint.</p>
   <div class="tablewrap"><div class="cap"><span class="fig"></span>Recommendations with owner, measure, expected effect and caveat.</div>
   <table><thead><tr><th style="width: 19%">Action</th><th style="width: 14%">Owner</th><th style="width: 20%">Measure to track</th><th style="width: 24%">Expected effect</th><th>Caveat</th></tr></thead><tbody>
     <tr><td><b>1. Retain and refill posts first</b></td><td>Chief people officer</td><td>Vacancy rate and burnout index, each survey year</td><td>Each point of vacancy refilled is associated with {{ num(k.wait.vacancy_rate_pct.coef, 3) }} fewer weeks of wait; each extra nurse per 1,000 with {{ num(-k.wait.nurses_per_1000.coef, 2) }} fewer</td><td>Associations in simulated data; the 90% range widens for large changes</td></tr>
-    <tr><td><b>2. Cut avoidable readmissions and long stays</b></td><td>Medical director and chief nurse</td><td>30 day readmission % and average length of stay, quarterly</td><td>Matching the best quarter of peers frees {{ big(gw.avoidable_bed_days) }} UK bed days a year, about {{ big(gbr_beds_freed) }} beds</td><td>Readmission is a proxy for unsafe stays; occupancy of {{ num(occ * 100) }}% is assumed</td></tr>
+    <tr><td><b>2. Cut avoidable readmissions and long stays</b></td><td>Medical director and chief nurse</td><td>30 day readmission % and average length of stay, quarterly</td><td>Matching the best quarter of peers frees {{ big(gw.avoidable_bed_days) }} UK bed days a year, about {{ big(gbr_beds_freed) }} beds, worth {{ gbp(nhs.low) }} to {{ gbp(nhs.high) }}</td><td>Readmission is a proxy for unsafe stays; occupancy of {{ num(occ * 100) }}% is assumed</td></tr>
     <tr><td><b>3. Release idle beds before buying more</b></td><td>Director of estates and finance</td><td>Efficiency score and bed slack, yearly</td><td>Among high income peers, {{ hi_low[0].name }} ({{ num(hi_low[0].score_within, 2) }}) and {{ hi_low[1].name }} ({{ num(hi_low[1].score_within, 2) }}) could match their results with fewer inputs; the UK is on its peer frontier, so its priority is staff. Adding beds shows no wait benefit here</td><td>Beds have only a weak, uncertain link with ED times (p = {{ num(coef_e.beds_per_1000.p, 2) }}); no factor in the ED model clears p &lt; 0.05</td></tr>
     <tr><td><b>4. Build your own pipeline first; hire from abroad fairly</b></td><td>Chief people officer and workforce planning</td><td>Share of new posts filled by staff trained abroad, and local training places</td><td>Refills posts from a sustainable local supply, with any recruitment from abroad done fairly</td><td>The data shows levels only; it does not show recruitment drove recovery</td></tr>
     <tr><td><b>5. Adopt the early warning as a quarterly board metric</b></td><td>Board performance committee</td><td>Watch list rank and forecast error against the simple rule, each quarter</td><td>Flags regions drifting from their own baseline a year ahead; beat the rule by about a third on 2024</td><td>One recovery cycle of data; keep reporting the error so the board sees when it stops working</td></tr>
@@ -239,14 +245,13 @@
 </section>
 
 {# 9. Answers to the brief #}
-<section class="chapter">
+<section class="flow" style="margin-top: 18pt">
   {{ kicker('9', 'brief', 'Answers to the brief') }}
   <h1>Every guiding question, with its number</h1>
   <div class="tablewrap"><div class="cap"><span class="fig"></span>Short answers to the guiding items in the five analysis areas. Overall figures are means across regions; country figures are population weighted.</div>
-  <table><thead><tr><th style="width: 15%">Area</th><th style="width: 27%">Question</th><th>Answer</th></tr></thead><tbody>
+  <table class="compact"><thead><tr><th style="width: 15%">Area</th><th style="width: 27%">Question</th><th>Answer</th></tr></thead><tbody>
     {% for area, q, a in answers %}<tr><td class="small">{{ area }}</td><td>{{ q }}</td><td>{{ a }}</td></tr>{% endfor %}
   </tbody></table></div>
-  <p class="small">On recorded cancer: low income rates are low partly because fewer cases are diagnosed and registered and populations are younger, not only because fewer cancers occur.</p>
 </section>
 
 {# 10. Method notes #}
@@ -268,13 +273,15 @@
       ('Coefficients and p values', 'OLS with region and year effects, errors clustered by country, 90% intervals', '2018 to 2024', '1,484 region years', 'M2'),
       ('Load ' ~ num(ld.countries[0].load, 3) ~ ' (' ~ ld.countries[0].name ~ ')', 'Sum of 0.2 times five strains against own baseline; tiers by tertile of regions', '2024', 'Population weighted', 'M3'),
       ('UK efficiency ' ~ num(gbr_fr.score, 2) ~ ' (all 32), ' ~ num(gbr_fr.score_within, 2) ~ ' (high income peers)', 'Input oriented DEA, variable returns, combined care score; run globally and within income groups', '2024', 'Country level', 'M4'),
+      ('Permutation p ' ~ num(ck.vacancy_rise.permutation.p_two_sided, 3) ~ ', vacancy interval ' ~ prose(ck.vacancy_rise.bootstrap.lo) ~ ' to ' ~ num(ck.vacancy_rise.bootstrap.hi, 2), '1,000 shuffles and 2,000 redraws of the 32 countries, seed ' ~ rb.seed, '2019 to 2024', 'Population weighted', 'Robustness'),
+      ('UK cost ' ~ gbp(nhs.low) ~ ' to ' ~ gbp(nhs.high), 'Avoidable bed days times GBP ' ~ costs.uk.low ~ ' to GBP ' ~ costs.uk.high ~ ' per bed day', '2024 bed days', 'Regions summed', 'M5'),
       ('UK ' ~ big(gw.avoidable_bed_days) ~ ' bed days', 'Readmissions and stay above the income group 25th percentile; occupancy ' ~ num(occ * 100) ~ '% assumed', '2024', 'Regions summed', 'M5'),
       ('Model error ' ~ num(mc.wait.mae.boosted, 2) ~ ' against ' ~ num(mc.wait.mae.persistence, 2), 'Mean absolute error of next year wait, 212 held out regions', 'Test 2024', 'Region years', 'M6'),
       ('Archetypes, k = ' ~ arch.k, 'K means on seven standardised country features; silhouette for k = 3 to 6', '2019 to 2024', 'Country level', 'M7'),
       ('Retain example ' ~ num(-retain_eg, 2) ~ ' weeks', 'M2 coefficients applied to minus 3 points of vacancy and plus 1 nurse per 1,000', '2024 baseline', 'Population weighted', 'M8'),
     ] %}<tr><td>{{ row[0] }}</td><td>{{ row[1] }}</td><td>{{ row[2] }}</td><td>{{ row[3] }}</td><td>{{ row[4] }}</td></tr>{% endfor %}
   </tbody></table></div>
-  <p><b>Validation (M9).</b> Row counts are checked after every join ({{ num(5936) }} quarter rows, {{ num(1484) }} year rows). Every headline number is recomputed by a second route straight from the raw files: {{ matches }} checks match and {{ misses }} fail in the current log. Regression coefficients are refitted 32 times, leaving one country out each time. Twenty automated tests cover the joins, the resilience triangle on a hand made series, DEA on a toy case, the waste arithmetic by hand and the early warning model&rsquo;s leakage, SHAP and baseline checks.</p>
+  <p><b>Validation (M9).</b> Row counts are checked after every join ({{ num(5936) }} quarter rows, {{ num(1484) }} year rows). Every headline number is recomputed by a second route straight from the raw files: {{ matches }} checks match and {{ misses }} fail in the current log. Regression coefficients are refitted 32 times, leaving one country out each time. Thirty four automated tests cover the joins, the resilience triangle on a hand made series, DEA on a toy case, the waste arithmetic by hand and the early warning model&rsquo;s leakage, SHAP and baseline checks, the cost ranges against their cited costs per bed day, and every robustness number.</p>
 </section>
 
 {# 11. Limitations #}
@@ -283,7 +290,8 @@
   <h1>What this analysis cannot tell you</h1>
   <ul class="tight">
     <li><b>Every figure is simulated.</b> Patterns show how the scenario was built, not how real systems behave. Country names and attributes are real, which makes it tempting to read the results as real; they are not.</li>
-    <li><b>Associations, not causes.</b> Region and year effects remove fixed differences and shared shocks, but not every confounder. The timing evidence points one way, which is suggestive, not proof.</li>
+    <li><b>Associations, not causes.</b> Region and year effects remove fixed differences and shared shocks, but not every confounder. The timing evidence points one way, which is suggestive, not proof. With 32 countries, the 95% bootstrap intervals for the recovery correlations all cross zero.</li>
+    <li><b>Cost price years.</b> Costs per bed day are not inflation adjusted: the UK range uses 2017/18 and 2025/26 prices and WHO-CHOICE uses 2010 prices, applied to simulated 2024 bed days. WHO-CHOICE figures are model estimates and lower bounds.</li>
     <li><b>Crude disease rates.</b> Cardiovascular and cancer rates are not age standardised, so older countries look sicker. Only diabetes is age adjusted, so it is the only disease rate we compare across countries with confidence.</li>
     <li><b>Readmissions are a proxy.</b> We use 30 day readmissions to stand in for failed or unsafe stays. The data has no infection, hygiene or equipment measures; ward hygiene data is the next layer to collect.</li>
     <li><b>No supply or waste columns.</b> Hidden Waste uses stated formulas and published footprint factors applied to simulated bed days. Occupancy of {{ num(occ * 100) }}% is an assumption that the app lets readers change.</li>
@@ -293,10 +301,21 @@
     <li><b>Weak archetype structure.</b> Silhouette scores are low at every k. The groups are a starting point for a conversation, not a classification.</li>
     <li><b>Recovery status by formula.</b> By its own formula the United Kingdom&rsquo;s waits read as Stalled ({{ share(gbr_w.unrecovered) }} of the shock left), not Worse than peak, because its 2024 average sits just under its worst quarter. Its rise after 2021 is reported separately.</li>
   </ul>
+  <h2>Is the finding real? Five checks</h2>
+  <p>The data is synthetic, so the vacancy link could simply have been built in, or be a fluke of 32 countries. Five checks, all with a fixed seed ({{ rb.seed }}), test it. Four pass; the bootstrap interval does not.</p>
+  <div class="tablewrap"><div class="cap"><span class="fig"></span>Five robustness checks. Permutation: 1,000 shuffles across countries, p = (as strong + 1) / 1,001. Bootstrap: 2,000 redraws of countries; direction: of whole regions.</div>
+  <table class="compact"><thead><tr><th style="width: 22%">Check</th><th>Result</th><th style="width: 17%">Passes?</th></tr></thead><tbody>
+    <tr><td>a. Permutation</td><td>Vacancy: {{ ck.vacancy_rise.permutation.as_strong }} of 1,000 shuffles as strong, p = {{ num(ck.vacancy_rise.permutation.p_two_sided, 3) }}. Burnout: p = {{ num(ck.burnout_rise.permutation.p_two_sided, 3) }} (one sided {{ num(ck.burnout_rise.permutation.p_one_sided, 3) }}).</td><td>Yes for vacancy</td></tr>
+    <tr><td>b. Bootstrap 95% intervals</td><td>{% for c in rb.checks %}{{ c.label | replace(', 2019 to 2024', '') | replace(' in 2024, USD', '') | replace(' per 1,000', '') }} {{ prose(c.permutation.r) }} ({{ prose(c.bootstrap.lo) }} to {{ prose(c.bootstrap.hi) }}){{ '; ' if not loop.last else '.' }}{% endfor %}</td><td><b>No.</b> All cross zero</td></tr>
+    <tr><td>c. Direction</td><td>Waits then burnout {{ num(rb.direction.waits_then_burnout, 2) }}; burnout then waits {{ num(rb.direction.burnout_then_waits, 2) }}; difference {{ num(rb.direction.difference, 2) }} ({{ num(rb.direction.lo, 2) }} to {{ num(rb.direction.hi, 2) }}), {{ num(rb.direction.pairs) }} pairs.</td><td>Yes. Waits come first</td></tr>
+    <tr><td>d. Leave one country out</td><td>Vacancy r from {{ num(rb.leave_one_out.min, 2) }} (without {{ 'the ' if rb.leave_one_out.min_without == 'United Kingdom' }}{{ rb.leave_one_out.min_without }}) to {{ num(rb.leave_one_out.max, 2) }} (without {{ rb.leave_one_out.max_without }}), 32 runs. Never negative.</td><td>Yes</td></tr>
+    <tr><td>e. Placebo</td><td>Spend p = {{ num(ck.spend_level.permutation.p_two_sided, 3) }}; beds p = {{ num(ck.beds_change.permutation.p_two_sided, 3) }}.</td><td>Yes. Neither passes</td></tr>
+  </tbody></table><p class="src">{{ SOURCE }}</p></div>
+  <p>Read 0.46 as a clear direction, not a precise effect. The data is synthetic, so these checks show the pattern is consistent and not driven by one country or by chance. They cannot prove cause. On real data, these checks are the first thing a health board should rerun.</p>
 </section>
 
 {# 12. Implementation and scale; 13. Team #}
-<section class="chapter">
+<section class="flow" style="margin-top: 18pt">
   {{ kicker('12', 'flask', 'Implementation and scale') }}
   <h1>From synthetic data to a real board pack</h1>
   <p><b>Who uses it.</b> A regional health authority board and its executive team: the chief people officer for workforce actions, the medical director and chief nurse for readmissions and stays, the director of estates and finance for beds, and the performance committee for the quarterly watch list.</p>

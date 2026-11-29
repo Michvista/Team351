@@ -72,6 +72,7 @@ def font_face(family: str, file: str, weight: str, style: str = "normal") -> str
 def context() -> dict:
     b, s, led, lp, ld, fr, ws, ew, arch, sim = (load(n) for n in [
         "brief_answers", "summary", "ledger", "loop", "load", "frontier", "waste", "early_warning", "archetypes", "simulator"])
+    rb = load("robustness")
     val = (ROOT / "validation_log.md").read_text(encoding="utf-8")
     names = {c["iso3"]: c["name"] for c in s["countries"]}
     led_c = {c["iso3"]: c for c in led["countries"]}
@@ -142,7 +143,7 @@ def context() -> dict:
         ("Disease trends", "Diabetes by WHO region",
          "Age adjusted; changes of " + ", ".join(f"{num(v, 2)}" for v in b["disease"]["diabetes_slope_per_year"].values()) + " points a year across the six regions."),
         ("Disease trends", "Cancer incidence, high against low income",
-         f"{num(b['disease']['cancer_slope_per_year']['High income'], 1)} per 100,000 a year in high income, {prose(b['disease']['cancer_slope_per_year']['Low income'], 1)} in low income. Recorded cases depend on diagnosis and registries."),
+         f"{num(b['disease']['cancer_slope_per_year']['High income'], 1)} per 100,000 a year in high income, {prose(b['disease']['cancer_slope_per_year']['Low income'], 1)} in low income. Low income rates are low partly because fewer cases are diagnosed and registered and populations are younger, not only because fewer cancers occur."),
         ("No pattern", "Length of stay and readmissions",
          f"Flat through the pandemic: stay {num(min(x['y'] for x in b['flat']['los_by_year']), 2)} to {num(max(x['y'] for x in b['flat']['los_by_year']), 2)} days; readmissions {num(min(x['y'] for x in b['flat']['readmission_by_year']), 1)} to {num(max(x['y'] for x in b['flat']['readmission_by_year']), 1)}%."),
     ]
@@ -150,7 +151,19 @@ def context() -> dict:
     matches = len(re.findall(r"\| yes \|", val))
     misses = len(re.findall(r"\| NO \|", val))
 
+    use = next(c for c in ws["consumption"] if c["iso3"] == "GBR")
+    nhs = use["cost"]["nhs"]
+
+    def gbp(v: float) -> str:
+        return f"GBP {num(v / 1e9, 1)}bn"
+
+    def usd(v: float) -> str:
+        return f"USD {num(v / 1e9, 1)}bn" if v >= 1e9 else f"USD {num(v / 1e6)}m"
+
+    checks = {c["key"]: c for c in rb["checks"]}
     return dict(
+        rb=rb, ck=checks, use=use, nhs=nhs, gbp=gbp, usd=usd, costs=ws["costs"],
+        who_missing=[c["name"] for c in ws["consumption"] if c["cost"]["who"] is None],
         APP_URL=APP_URL, REPO_URL=REPO_URL, NOTICE=NOTICE, SOURCE=SOURCE,
         num=num, prose=prose, pct=pct, share=share, big=big, names=names,
         b=b, s=s, led=led, lp=lp, ld=ld, fr=fr, ws=ws, ew=ew, arch=arch, sim=sim,
