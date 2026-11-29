@@ -18,5 +18,8 @@ export const DEEPER = [
   { href: '/glossary/', label: 'Glossary', long: 'Glossary: key terms in plain words', Icon: BriefIcon },
 ] as const
 
+/** The written report, served from web/public and refreshed by report/build_report.py. */
+export const REPORT_URL = '/Allostat_Report.pdf'
+
 export const REPO_URL = 'https://github.com/Michvista/Team351'
 export const NOTEBOOK_URL = `${REPO_URL}/blob/main/notebooks/allostat_analysis.ipynb`

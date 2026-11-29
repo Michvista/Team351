@@ -1,5 +1,7 @@
 # Allostat
 
+**[Read the full report (PDF, 16 pages)](https://github.com/Michvista/Team351/blob/main/report/Allostat_Report.pdf)**
+
 A health system command centre that measures how much strain each system carried through the pandemic, why most never recovered, and how to win back capacity from people instead of procurement.
 
 **The finding in one breath.** Extra beds did not bring systems back. Beds show no benefit for recovery in any test. Inside each region, each extra vacancy point goes with about 0.07 weeks longer waits (0.05 to 0.08, whichever country is left out). Across countries the staff link rests mainly on the UK, the only system still getting worse; without it, higher spending is the clearest link. So the cheapest, greenest capacity a board can buy is the staff it already has: **retain before you buy**.

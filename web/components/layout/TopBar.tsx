@@ -3,9 +3,9 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { CloseIcon, MenuIcon, PulseIcon, SearchIcon } from '@/components/icons'
+import { CloseIcon, DownloadIcon, MenuIcon, PulseIcon, SearchIcon } from '@/components/icons'
 import { cn } from '@/lib/cn'
-import { DEEPER, NAV } from './nav'
+import { DEEPER, NAV, REPORT_URL } from './nav'
 import { GuideButton } from '@/components/guide/Guide'
 
 type Country = { iso3: string; name: string }
@@ -159,6 +159,9 @@ export function TopBar({ countries }: { countries: Country[] }) {
           </ul>
         </nav>
         <div className="ml-auto hidden items-center gap-2 xl:flex">
+          <a href={REPORT_URL} target="_blank" rel="noopener" className="flex h-10 items-center gap-1.5 whitespace-nowrap rounded-control border border-ink-500 px-3 text-small font-medium text-ink-500 hover:bg-ink-500 hover:text-paper">
+            <DownloadIcon size={16} />Full report (PDF)
+          </a>
           <GuideButton className="flex h-10 items-center gap-1.5 rounded-control px-2 text-small text-slate-700 hover:bg-sunken hover:text-ink-500 [&>span:last-child]:sr-only 2xl:[&>span:last-child]:not-sr-only" />
           <div className="w-40 2xl:w-48"><CountrySearch countries={countries} /></div>
         </div>
@@ -177,6 +180,9 @@ export function TopBar({ countries }: { countries: Country[] }) {
       {menu ? (
         <div id="mobile-menu" ref={sheet} className="border-t border-line bg-paper px-4 pb-6 pt-4 xl:hidden">
           <CountrySearch countries={countries} onGo={() => setMenu(false)} />
+          <a href={REPORT_URL} target="_blank" rel="noopener" className="mt-3 flex h-11 items-center justify-center gap-2 rounded-control border border-ink-500 text-small font-medium text-ink-500">
+            <DownloadIcon size={16} />Full report (PDF)
+          </a>
           <p className="mt-5 text-foot font-semibold uppercase tracking-[0.08em] text-slate-500">Start here</p>
           <ul className="mt-1 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
             {NAV.map(({ href, long, Icon }) => (

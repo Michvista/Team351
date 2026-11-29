@@ -8,6 +8,8 @@ import { getData } from '@/lib/data'
 import { corr, num, share } from '@/lib/format'
 import { loopLabels } from '@/lib/loopLabels'
 import { ConsumptionLedger } from '@/components/ConsumptionLedger'
+import { REPORT_URL } from '@/components/layout/nav'
+import { DownloadIcon } from '@/components/icons'
 
 export default function FrontDoor() {
   const s = getData('summary')
@@ -90,6 +92,7 @@ export default function FrontDoor() {
           <p>For a regional health authority board deciding where money, staff and beds go next. Our recommendation: retain before you buy. Refill vacant posts first, recover avoidable bed days second, and buy new beds last.</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             <ButtonLink href="/ledger/">See who recovered</ButtonLink>
+            <a href={REPORT_URL} target="_blank" rel="noopener" className="inline-flex h-11 items-center gap-2 rounded-control border border-ink-500 px-4 text-small font-medium text-ink-500 hover:bg-ink-500 hover:text-paper"><DownloadIcon size={16} />Full report (PDF)</a>
             <Link href="/simulate/" className="link text-small font-medium">Compare staff with beds</Link>
           </div>
         </div>

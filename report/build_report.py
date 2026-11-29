@@ -221,7 +221,9 @@ def main() -> int:
                  header_template=head, footer_template=foot,
                  margin={"top": "2.54cm", "bottom": "2.54cm", "left": "2.54cm", "right": "2.54cm"})
         browser.close()
-    print(f"Wrote {OUT_PDF.relative_to(ROOT)}")
+    # The app serves the same file, so the live site always links the current report.
+    (ROOT / "web" / "public" / "Allostat_Report.pdf").write_bytes(OUT_PDF.read_bytes())
+    print(f"Wrote {OUT_PDF.relative_to(ROOT)} and its web copy")
     return 0
 
 
